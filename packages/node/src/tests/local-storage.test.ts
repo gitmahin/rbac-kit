@@ -64,7 +64,10 @@ describe("LocalStorage", () => {
     test("addPermission should creates the role if role is missing and adds the permission", () => {
       expect(local.addPermission("admin", "post:delete")).toBe(MESSAGE.success);
       expect(local.hasRole("admin")).toBe(true);
-      expect(local.getPermissions("admin")).toEqual(["__EMPTY__", "post:delete"]);
+      expect(local.getPermissions("admin")).toEqual([
+        "__EMPTY__",
+        "post:delete",
+      ]);
     });
   });
 
@@ -112,7 +115,10 @@ describe("LocalStorage", () => {
 
         expect(spy).toHaveBeenCalledWith("admin", "post:delete");
         expect(res).toBe(MESSAGE.success);
-        expect(local.getPermissions("admin")).toEqual(["__EMPTY__", "post:delete"]);
+        expect(local.getPermissions("admin")).toEqual([
+          "__EMPTY__",
+          "post:delete",
+        ]);
       });
 
       test("it should return failed if empty string passed as role but permission is given", () => {
@@ -178,7 +184,10 @@ describe("LocalStorage", () => {
       test("it should stop adding permission and return failed if empty string passed as permission for multiple permissions", () => {
         const res = local.addMPermissions("admin", ["post:update", ""]);
         expect(res).toBe(MESSAGE.failed);
-        expect(local.getPermissions("admin")).toEqual(["__EMPTY__", "post:update"]);
+        expect(local.getPermissions("admin")).toEqual([
+          "__EMPTY__",
+          "post:update",
+        ]);
       });
     });
   });
