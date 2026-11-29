@@ -2,6 +2,7 @@ import { RbacDataProvider } from "@/data-provider";
 import type { IStorage } from "@rbac/types";
 import { MESSAGE } from "@rbac/constants";
 import type { RedisClientType } from "../type";
+import { wildcardMatch } from "@/utils";
 
 export class RedisStorage extends RbacDataProvider implements IStorage {
   static redis: RedisClientType;
@@ -31,14 +32,14 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
       const data = await multi.exec();
 
       if (!data.length) return MESSAGE.nochange;
-      let unique_permissions = new Set<string>();
+      const unique_permissions = new Set<string>();
       for (const permissions of data) {
         (permissions as unknown as string[]).map((item) => {
           unique_permissions.add(item);
         });
       }
-      if (!unique_permissions) return MESSAGE.nochange;
-      return await this.addMPermissions(role, [...unique_permissions])
+      if (!unique_permissions.size) return MESSAGE.nochange;
+      return await this.addMPermissions(role, [...unique_permissions]);
     }
     const res = await RedisStorage.redis.sAdd(this.uid + role, "none");
     if (res == 1) return MESSAGE.success;
@@ -57,6 +58,44 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     const res = await RedisStorage.redis.sAdd(this.uid + role, permissions);
     if (Number(res) >= 1) return MESSAGE.success;
     else return MESSAGE.nochange;
+  }
+
+  async extendPermission({
+    extend_from,
+    extend_to,
+    pattern,
+    enableCaseInsensitive = false,
+  }: {
+    extend_from: string[];
+    extend_to: string[];
+    pattern?: string;
+    enableCaseInsensitive?: boolean;
+  }): Promise<string> {
+    if (!extend_from.length || !extend_to.length) return MESSAGE.failed;
+    const multi_for_permissions = RedisStorage.redis.multi();
+    for (const role of extend_from) {
+      multi_for_permissions.sMembers(this.uid + role);
+    }
+    const data = await multi_for_permissions.exec();
+    if (!data.length) return MESSAGE.nochange;
+    const unique_permissions = new Set<string>();
+    for (const permissions of data) {
+      (permissions as unknown as string[]).map((item) => {
+        if (pattern && pattern != "") {
+          if (wildcardMatch(item, pattern, enableCaseInsensitive))
+            unique_permissions.add(item);
+        } else {
+          unique_permissions.add(item);
+        }
+      });
+    }
+    if (!unique_permissions.size) return MESSAGE.nochange;
+    const multi_for_extend_to = RedisStorage.redis.multi();
+    for (const role of extend_to) {
+      multi_for_extend_to.sAdd(this.uid + role, [...unique_permissions]);
+    }
+    await multi_for_extend_to.exec();
+    return MESSAGE.success;
   }
 
   async getPermissions(role: string): Promise<string[]> {

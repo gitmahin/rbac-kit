@@ -23,10 +23,19 @@ await storage.addMPermissions("editor", [
   "video:delete",
   "video:update",
 ]);
-await storage.addRole("admin", {
-  extends: ["user", "editor"],
+// await storage.addRole("admin");
+// await storage.addRole("custom")
+
+await storage.extendPermission({
+  extend_from: ["user", "editor"],
+  extend_to: ["admin", "custom"],
+  pattern: "*:Create",
+  enableCaseInsensitive: true,
 });
 
-const res = await storage.getPermissions("admin")
-console.log(res)
+const res = await storage.getPermissions("admin");
+const res2 = await storage.getPermissions("custom");
+console.log(res);
+console.log("=======================");
+console.log(res2);
 console.log("Done");

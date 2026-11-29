@@ -17,6 +17,16 @@ export interface IStorage {
   //   Add permission to the existed role.
   // If role not exists, create and then add permission
   addPermission(role: string, permission: string): string | Promise<string>;
+  extendPermission({
+    extend_from,
+    extend_to,
+    pattern,
+  }: {
+    extend_from: string[];
+    extend_to: string[];
+    pattern?: string;
+    enableCaseInsensitive?: boolean;
+  }): string | Promise<string>;
 
   hasRole(role: string): boolean | Promise<boolean>;
   getPermissions(role: string): string[] | undefined | Promise<string[]>;

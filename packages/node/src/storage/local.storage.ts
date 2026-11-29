@@ -112,6 +112,7 @@ export class LocalStorage extends RbacDataProvider implements IStorage {
       multi.sMembers(role);
     }
     const merged_permissions = await multi.exec();
+    if (!merged_permissions.length) return MESSAGE.failed;
 
     for (let i = 0; i < merged_permissions.length; i++) {
       const role_without_access_key = (roles[i] as string)
