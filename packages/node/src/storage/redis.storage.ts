@@ -71,7 +71,7 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     else return MESSAGE.nochange;
   }
 
-  async extendPermission({
+  async extendPermissions({
     extend_from,
     extend_to,
     pattern,

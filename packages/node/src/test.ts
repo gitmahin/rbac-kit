@@ -27,7 +27,7 @@ await storage.addMPermissions("editor", [
 
 // await storage.addRole("custom")
 
-await storage.extendPermission({
+await storage.extendPermissions({
   extend_from: ["user", "editor"],
   extend_to: ["admin", "custom"],
 });
