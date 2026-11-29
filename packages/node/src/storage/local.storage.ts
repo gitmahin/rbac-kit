@@ -8,7 +8,7 @@ export class LocalStorage extends RbacDataProvider implements IStorage {
     if (role == "") return MESSAGE.failed;
     if (!this.access.has(role)) {
       this.access.set(role, {
-        can: new Set(["none"]),
+        can: new Set(["__EMPTY__"]),
       });
 
       return MESSAGE.success;

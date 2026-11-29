@@ -99,7 +99,7 @@ local.hasPermission("admin", "post:read"); // sync, no network call
 
 - **Role**: a named set of permissions (`"admin"`, `"editor"`).
 - **Permission**: a string, by convention `resource:action` (`"post:delete"`).
-- **`"none"` placeholder**: `addRole` stores the permission `"none"` so an empty role still exists. It appears in `getPermissions` results.
+- **`"__EMPTY__"` placeholder**: `addRole` stores the permission `"__EMPTY__"` so an empty role still exists. It appears in `getPermissions` results.
 - **Empty strings** are rejected as role names and (in most methods) as permissions.
 
 ## API Reference
@@ -133,11 +133,11 @@ These come from `MESSAGE` in `@rbac/constants`.
 
 | Method | Description | Returns |
 |---|---|---|
-| `addRole(role)` | Create a role (adds the `"none"` placeholder) | `success` / `nochange` / `failed` |
+| `addRole(role)` | Create a role (adds the `"__EMPTY__"` placeholder) | `success` / `nochange` / `failed` |
 | `addPermission(role, permission)` | Add one permission. Creates the role if missing | `success` / `nochange` / `failed` |
 | `addMPermissions(role, permissions[])` | Add many permissions. Creates the role if missing | `success` / `nochange` / `failed` |
 | `hasRole(role)` | Does the role exist? | `boolean` |
-| `getPermissions(role)` | All permissions of a role (includes `"none"` if present). `[]` for empty or unknown role | `string[]` |
+| `getPermissions(role)` | All permissions of a role (includes `"__EMPTY__"` if present). `[]` for empty or unknown role | `string[]` |
 | `hasPermission(role, permission)` | Check one permission | `boolean` |
 | `hasBulkPermissions(role, permissions[])` | `true` only if **all** exist (AND). `false` for empty role or empty list | `boolean` |
 | `getHasPermissions(role, permissions[], output?)` | Matching permissions (`"string"`, default) or `1`/`0` flags in input order (`"number"`). `[]` for empty role or list | `string[]` / `number[]` |
@@ -167,7 +167,7 @@ await local.loadFromRedis(redisClient, "rbac:username");
 Scans keys matching `rbac:username*` of type `set`, reads each with `SMEMBERS` in one `MULTI`, strips the `rbac:username:` prefix, and creates the roles and permissions locally.
 
 - Returns `"failed"` if no matching keys are found.
-- Every loaded role gets the `"none"` placeholder locally (via `addRole`), even if it has no `"none"` member in Redis.
+- Every loaded role gets the `"__EMPTY__"` placeholder locally (via `addRole`), even if it has no `"__EMPTY__"` member in Redis.
 - Existing local roles are merged, not replaced.
 - Pass a prefix that is specific enough that no unrelated set keys start with it (for example `"rbac:username"`).
 - It is a snapshot. Later changes in Redis are not reflected until you call it again.
@@ -176,9 +176,9 @@ Scans keys matching `rbac:username*` of type `set`, reads each with `SMEMBERS` i
 
 | Behavior | LocalStorage | RedisStorage |
 |---|---|---|
-| `addPermission` on a missing role | Creates the role (with `"none"`) and adds the permission | Creates the role **without** `"none"` |
-| `addMPermissions` on a missing role | Creates the role (with `"none"`) | Creates the role **without** `"none"` |
-| `addRole` on a role created implicitly | `nochange` (already has `"none"`) | `success`, adds `"none"` to the existing set |
+| `addPermission` on a missing role | Creates the role (with `"__EMPTY__"`) and adds the permission | Creates the role **without** `"__EMPTY__"` |
+| `addMPermissions` on a missing role | Creates the role (with `"__EMPTY__"`) | Creates the role **without** `"__EMPTY__"` |
+| `addRole` on a role created implicitly | `nochange` (already has `"__EMPTY__"`) | `success`, adds `"__EMPTY__"` to the existing set |
 | `addMPermissions` with an empty-string permission | Returns `failed` | Not validated, the empty string is stored |
 | `addMPermissions` with permissions that all exist | `success` | `nochange` |
 | Removing the last permission | Role remains (empty set) | Redis deletes the key, so the role disappears |
@@ -190,13 +190,13 @@ Scans keys matching `rbac:username*` of type `set`, reads each with `SMEMBERS` i
 Each role is one Redis Set. The key is `<prefix>:<role>`:
 
 ```
-rbac:username:admin  -> { "none", "post:read", "post:write" }
+rbac:username:admin  -> { "__EMPTY__", "post:read", "post:write" }
 rbac:username:editor -> { "post:read" }
 ```
 
 | Operation | Redis command |
 |---|---|
-| `addRole` | `SADD key none` |
+| `addRole` | `SADD key __EMPTY__` |
 | `addPermission` / `addMPermissions` | `SADD key member [member ...]` |
 | `getPermissions` | `SMEMBERS key` |
 | `hasPermission` | `SISMEMBER key member` |

@@ -1,11 +1,15 @@
+type PatternMatcherType = {
+  pattern?: string;
+  enableCaseInsensitive?: boolean;
+};
+
+type AddRoleOptionsType = {
+  extends?: string[];
+} & PatternMatcherType;
+
 export interface IStorage {
   // Only create role
-  addRole(
-    role: string,
-    options?: {
-      extends?: string[];
-    }
-  ): string | Promise<string>;
+  addRole(role: string, options?: AddRoleOptionsType): string | Promise<string>;
 
   //   Add permissions to the existed role.
   // If role not exists, create and then add permissions
@@ -21,12 +25,11 @@ export interface IStorage {
     extend_from,
     extend_to,
     pattern,
+    enableCaseInsensitive,
   }: {
     extend_from: string[];
     extend_to: string[];
-    pattern?: string;
-    enableCaseInsensitive?: boolean;
-  }): string | Promise<string>;
+  } & PatternMatcherType): string | Promise<string>;
 
   hasRole(role: string): boolean | Promise<boolean>;
   getPermissions(role: string): string[] | undefined | Promise<string[]>;

@@ -1,5 +1,5 @@
 import { RbacDataProvider } from "@/data-provider";
-import type { IStorage } from "@rbac/types";
+import type { AddRoleOptionsType, IStorage } from "@rbac/types";
 import { MESSAGE } from "@rbac/constants";
 import type { RedisClientType } from "../type";
 import { wildcardMatch } from "@/utils";
@@ -14,14 +14,10 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     this.uid = `${uid}:`;
   }
 
-  async addRole(
-    role: string,
-    options?: {
-      extends?: string[];
-    }
-  ): Promise<string> {
+  async addRole(role: string, options?: AddRoleOptionsType): Promise<string> {
     if (role == "") return MESSAGE.failed;
     const roles = options?.extends;
+    const pattern = options?.pattern;
 
     if (roles) {
       const multi = RedisStorage.redis.multi();
@@ -35,13 +31,24 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
       const unique_permissions = new Set<string>();
       for (const permissions of data) {
         (permissions as unknown as string[]).map((item) => {
-          unique_permissions.add(item);
+          if (pattern && pattern != "") {
+            if (
+              wildcardMatch(
+                item,
+                pattern,
+                options.enableCaseInsensitive ?? false
+              )
+            )
+              unique_permissions.add(item);
+          } else {
+            unique_permissions.add(item);
+          }
         });
       }
       if (!unique_permissions.size) return MESSAGE.nochange;
       return await this.addMPermissions(role, [...unique_permissions]);
     }
-    const res = await RedisStorage.redis.sAdd(this.uid + role, "none");
+    const res = await RedisStorage.redis.sAdd(this.uid + role, "__EMPTY__");
     if (res == 1) return MESSAGE.success;
     else return MESSAGE.nochange;
   }
