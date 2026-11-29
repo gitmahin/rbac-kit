@@ -15,3 +15,4 @@ export function wildcardMatch(
   );
   return regex.test(str);
 }
+

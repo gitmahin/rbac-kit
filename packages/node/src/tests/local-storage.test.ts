@@ -69,6 +69,100 @@ describe("LocalStorage", () => {
         "post:delete",
       ]);
     });
+
+    describe("Create Role With Inheritance", () => {
+      let local: LocalStorage;
+      beforeEach(() => {
+        local = createRbacStorage(LocalStorage);
+        local.addRole("customer");
+        local.addMPermissions("customer", ["order:create", "order:delete"]);
+      });
+      test("it should create role with inherited permissions from another role", () => {
+        local.addRole("editor", {
+          extends: ["customer"],
+        });
+
+        const res = local.getPermissions("editor");
+        expect(res).toEqual(["__EMPTY__", "order:create", "order:delete"]);
+      });
+
+      test("it should create role with inherited permissions from another role by matching pattern", () => {
+        local.addRole("editor", {
+          extends: ["customer"],
+          pattern: "*:create",
+        });
+
+        const res = local.getPermissions("editor");
+        expect(res).toEqual(["__EMPTY__", "order:create"]);
+      });
+
+      test("it should create a role that inherits permissions from other roles by matching a pattern, case-insensitively", () => {
+        local.addRole("editor", {
+          extends: ["customer"],
+          pattern: "*:Delete",
+          enableCaseInsensitive: true,
+        });
+
+        const res = local.getPermissions("editor");
+        expect(res).toEqual(["__EMPTY__", "order:delete"]);
+      });
+
+      test("it should fail to inherit permissions from any role by matching pattern when case insensitive is disabled, returns empty placeholder", () => {
+        local.addRole("editor", {
+          extends: ["customer"],
+          pattern: "*:Delete",
+        });
+
+        const res = local.getPermissions("editor");
+        expect(res).toEqual(["__EMPTY__"]);
+      });
+
+      test("it should fail to inherit permissions from not exists role, returns empty placeholder", () => {
+        local.addRole("editor", {
+          extends: ["notexistsrole"],
+        });
+
+        const res = local.getPermissions("editor");
+        expect(res).toEqual(["__EMPTY__"]);
+      });
+
+      test("it should fail to inherit permissions from where extend role is empty, returns empty placeholder", () => {
+        local.addRole("editor", {
+          extends: [],
+        });
+
+        const res = local.getPermissions("editor");
+        expect(res).toEqual(["__EMPTY__"]);
+      });
+      test("it should fail to inherit permissions from where pattern is empty, returns empty placeholder", () => {
+        local.addRole("editor", {
+          extends: ["customer"],
+          pattern: "",
+        });
+
+        const res = local.getPermissions("editor");
+        expect(res).toEqual(["__EMPTY__"]);
+      });
+
+      test("it should inherit only one existed role while another roles are not exists", () => {
+        local.addRole("editor", {
+          extends: ["customer", "another_10", "another_11"],
+        });
+
+        const res = local.getPermissions("editor");
+        expect(res).toEqual(["__EMPTY__", "order:create", "order:delete"]);
+      });
+
+      test("it should inherit only one existed role while another roles are not exists with pattern matching", () => {
+        local.addRole("editor", {
+          extends: ["another_10", "customer", "another_11"],
+          pattern: "*:create",
+        });
+
+        const res = local.getPermissions("editor");
+        expect(res).toEqual(["__EMPTY__", "order:create"]);
+      });
+    });
   });
 
   describe("Create Permissions", () => {
@@ -346,6 +440,82 @@ describe("LocalStorage", () => {
             "number"
           )
         ).toEqual([0, 0]);
+      });
+    });
+
+    describe("Check Permissions by Pattern", () => {
+      let local: LocalStorage;
+      beforeEach(() => {
+        local = createRbacStorage(LocalStorage);
+        local.addRole("admin");
+        local.addMPermissions("admin", [
+          "post:create",
+          "post:update",
+          "post:delete",
+          "order:create",
+          "order:update",
+          "order:delete",
+        ]);
+      });
+
+      test("it should return true for permission '*:create'", () => {
+        const res = local.hasPermissionByPattern("admin", "*:create");
+        expect(res).toBe(true);
+      });
+
+      test("it should return false for permission not found permissions", () => {
+        const res = local.hasPermissionByPattern("admin", "*:edit");
+        expect(res).toBe(false);
+      });
+
+      test("it should return matched permissions as array for permission '*:create'", () => {
+        const res = local.hasPermissionByPattern("admin", "*:create", {
+          get_matched_permissions: true,
+        });
+        expect(res).toEqual(["post:create", "order:create"]);
+      });
+
+      test("it should return empty array for not matched permission", () => {
+        const res = local.hasPermissionByPattern("admin", "*:none", {
+          get_matched_permissions: true,
+        });
+        expect(res).toEqual([]);
+      });
+
+      test("it should return empty array for not exists role", () => {
+        const res = local.hasPermissionByPattern("editor", "*:create", {
+          get_matched_permissions: true,
+        });
+        expect(res).toEqual([]);
+      });
+
+      test("it should return false for not exists role", () => {
+        const res = local.hasPermissionByPattern("editor", "*:create");
+        expect(res).toBe(false);
+      });
+
+      test("it should return false for empty string passed in pattern", () => {
+        const res = local.hasPermissionByPattern("admin", "");
+        expect(res).toBe(false);
+      });
+
+      test("it should return emtpy array for empty string passed in pattern", () => {
+        const res = local.hasPermissionByPattern("admin", "", {
+          get_matched_permissions: true,
+        });
+        expect(res).toEqual([]);
+      });
+
+      test("it should return false for empty string passed in role", () => {
+        const res = local.hasPermissionByPattern("", "*:create");
+        expect(res).toBe(false);
+      });
+
+      test("it should return emtpy array for empty string passed in role", () => {
+        const res = local.hasPermissionByPattern("", "*:create", {
+          get_matched_permissions: true,
+        });
+        expect(res).toEqual([]);
       });
     });
   });

@@ -1,9 +1,10 @@
-import { MESSAGE } from "@rbac/constants";
+import { EMPTY_SET_ITEM, MESSAGE } from "@rbac/constants";
 import type {
   AccessDataType,
   AddRoleOptionsType,
   HasPermissionByPatternOptionsType,
   IStorage,
+  PatternMatcherType,
 } from "@rbac/types";
 import type { RedisClientType } from "@/type";
 import { wildcardMatch } from "@/utils";
@@ -17,14 +18,13 @@ export class LocalStorage implements IStorage {
     const pattern = options?.pattern;
     if (this.access.has(role)) return MESSAGE.nochange;
 
-    const unique_permissions = new Set<string>(["__EMPTY__"]);
+    const unique_permissions = new Set<string>(EMPTY_SET_ITEM);
 
     if (roles?.length) {
       for (const role of roles) {
         const get_permissions = this.access.get(role)?.can;
-        if (!get_permissions?.size) break;
-        const arr_permissions = [...get_permissions];
-        for (const permission of arr_permissions) {
+        if (!get_permissions?.size) continue;
+        for (const permission of get_permissions) {
           if (pattern) {
             if (
               wildcardMatch(
@@ -35,7 +35,8 @@ export class LocalStorage implements IStorage {
             )
               unique_permissions.add(permission);
           } else {
-            unique_permissions.add(permission);
+            if (pattern !== "") unique_permissions.add(permission);
+            else break
           }
         }
       }
@@ -92,11 +93,14 @@ export class LocalStorage implements IStorage {
     pattern: string,
     options?: HasPermissionByPatternOptionsType
   ): boolean | string[] {
-    if (!role || !pattern) return false;
-    const permissions = this.access.get(role)?.can;
-    if (!permissions?.size) return false;
-    const matched_permissions = new Set<string>();
     const get_matched = options?.get_matched_permissions ?? false;
+    if (!role || !pattern) {
+      if (get_matched) return [];
+      return false;
+    }
+    const permissions = this.access.get(role)?.can ?? [];
+
+    const matched_permissions = new Set<string>();
     for (const permission of permissions) {
       if (
         wildcardMatch(
@@ -118,6 +122,41 @@ export class LocalStorage implements IStorage {
     }
 
     return false;
+  }
+
+  extendPermissions({
+    extend_from,
+    extend_to,
+    pattern,
+    enableCaseInsensitive,
+  }: { extend_from: string[]; extend_to: string[] } & PatternMatcherType):
+    string | Promise<string> {
+    if (!extend_from.length || !extend_to.length) return MESSAGE.failed;
+    const unique_permissions = new Set<string>();
+    for (const role of extend_from) {
+      const permissions = this.access.get(role)?.can;
+      if (!permissions?.size) return MESSAGE.nochange;
+      for (const permission of permissions) {
+        if (pattern) {
+          if (
+            wildcardMatch(permission, pattern, enableCaseInsensitive ?? false)
+          )
+            unique_permissions.add(permission);
+        } else {
+          unique_permissions.add(permission);
+        }
+      }
+    }
+
+    if (!unique_permissions.size) return MESSAGE.nochange;
+    for (const role of extend_to) {
+      if (!this.access.has(role))
+        this.access.set(role, {
+          can: new Set(EMPTY_SET_ITEM),
+        });
+      this.addMPermissions(role, [...unique_permissions]);
+    }
+    return MESSAGE.success;
   }
 
   hasBulkPermissions(role: string, permissions: string[]): boolean {

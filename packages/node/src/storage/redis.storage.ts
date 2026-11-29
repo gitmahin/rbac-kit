@@ -3,7 +3,7 @@ import type {
   HasPermissionByPatternOptionsType,
   IStorage,
 } from "@rbac/types";
-import { MESSAGE } from "@rbac/constants";
+import { EMPTY_SET_ITEM, MESSAGE } from "@rbac/constants";
 import type { RedisClientType } from "../type";
 import { wildcardMatch } from "@/utils";
 
@@ -24,33 +24,34 @@ export class RedisStorage implements IStorage {
     if (roles) {
       const multi = RedisStorage.redis.multi();
       for (const role of roles) {
-        await multi.sMembers(this.uid + role);
+        multi.sMembers(this.uid + role);
       }
 
       const data = await multi.exec();
 
-      if (!data.length) return MESSAGE.nochange;
       const unique_permissions = new Set<string>();
       for (const permissions of data) {
-        (permissions as unknown as string[]).map((item) => {
+        if (!(permissions as unknown as string[]).length) continue
+        for(const permission of (permissions as unknown as string[])){
           if (pattern) {
             if (
               wildcardMatch(
-                item,
+                permission,
                 pattern,
                 options.enableCaseInsensitive ?? false
               )
             )
-              unique_permissions.add(item);
+              unique_permissions.add(permission);
           } else {
-            unique_permissions.add(item);
+            if (pattern !== "") unique_permissions.add(permission);
+            else break
           }
-        });
+        };
       }
       if (!unique_permissions.size) return MESSAGE.nochange;
       return await this.addMPermissions(role, [...unique_permissions]);
     }
-    const res = await RedisStorage.redis.sAdd(this.uid + role, "__EMPTY__");
+    const res = await RedisStorage.redis.sAdd(this.uid + role, EMPTY_SET_ITEM);
     if (res == 1) return MESSAGE.success;
     else return MESSAGE.nochange;
   }
@@ -126,10 +127,13 @@ export class RedisStorage implements IStorage {
     pattern: string,
     options?: HasPermissionByPatternOptionsType
   ): Promise<boolean | string[]> {
-    if (!role || !pattern) return false;
+    const get_matched = options?.get_matched_permissions ?? false;
+    if (!role || !pattern) {
+      if(get_matched) return []
+      return false
+    };
     const permissions = await RedisStorage.redis.sMembers(this.uid + role);
     const matched_permissions = new Set<string>();
-    const get_matched = options?.get_matched_permissions ?? false;
     for (const permission of permissions) {
       const str_permission = String(permission);
       if (
@@ -157,7 +161,7 @@ export class RedisStorage implements IStorage {
     role: string,
     permissions: string[]
   ): Promise<boolean> {
-    if (!role  || !permissions.length) return false;
+    if (!role || !permissions.length) return false;
     let is_has: boolean | null = null;
     const data = await RedisStorage.redis.smIsMember(
       this.uid + role,
@@ -208,7 +212,7 @@ export class RedisStorage implements IStorage {
     role: string,
     permissions: string[]
   ): Promise<string> {
-    if (!role  || !permissions.length) return MESSAGE.failed;
+    if (!role || !permissions.length) return MESSAGE.failed;
     const res = await RedisStorage.redis.sRem(this.uid + role, permissions);
     if (Number(res) >= 1) return MESSAGE.success;
     else return MESSAGE.nochange;
