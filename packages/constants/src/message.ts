@@ -4,4 +4,4 @@ export enum MESSAGE {
   nochange = "nochange",
 }
 
-export const EMPTY_SET_ITEM: string[] = ["__EMPTY__"]
+export const EMPTY_SET_ITEM: string[] = ["__EMPTY__"];

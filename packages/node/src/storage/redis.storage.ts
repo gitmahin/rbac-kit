@@ -31,8 +31,8 @@ export class RedisStorage implements IStorage {
 
       const unique_permissions = new Set<string>();
       for (const permissions of data) {
-        if (!(permissions as unknown as string[]).length) continue
-        for(const permission of (permissions as unknown as string[])){
+        if (!(permissions as unknown as string[]).length) continue;
+        for (const permission of permissions as unknown as string[]) {
           if (pattern) {
             if (
               wildcardMatch(
@@ -44,9 +44,9 @@ export class RedisStorage implements IStorage {
               unique_permissions.add(permission);
           } else {
             if (pattern !== "") unique_permissions.add(permission);
-            else break
+            else break;
           }
-        };
+        }
       }
       if (!unique_permissions.size) return MESSAGE.nochange;
       return await this.addMPermissions(role, [...unique_permissions]);
@@ -90,19 +90,25 @@ export class RedisStorage implements IStorage {
     if (!data.length) return MESSAGE.nochange;
     const unique_permissions = new Set<string>();
     for (const permissions of data) {
-      (permissions as unknown as string[]).map((item) => {
+      if (!(permissions as unknown as string[]).length) continue;
+      for (const permission of permissions as unknown as string[]) {
+        if (!permission) continue;
         if (pattern) {
-          if (wildcardMatch(item, pattern, enableCaseInsensitive))
-            unique_permissions.add(item);
+          if (wildcardMatch(permission, pattern, enableCaseInsensitive))
+            unique_permissions.add(permission);
         } else {
-          unique_permissions.add(item);
+          unique_permissions.add(permission);
         }
-      });
+      }
     }
     if (!unique_permissions.size) return MESSAGE.nochange;
     const multi_for_extend_to = RedisStorage.redis.multi();
     for (const role of extend_to) {
-      multi_for_extend_to.sAdd(this.uid + role, [...unique_permissions]);
+      if (!role) continue;
+      multi_for_extend_to.sAdd(this.uid + role, [
+        ...unique_permissions,
+        ...EMPTY_SET_ITEM,
+      ]);
     }
     await multi_for_extend_to.exec();
     return MESSAGE.success;
@@ -129,9 +135,9 @@ export class RedisStorage implements IStorage {
   ): Promise<boolean | string[]> {
     const get_matched = options?.get_matched_permissions ?? false;
     if (!role || !pattern) {
-      if(get_matched) return []
-      return false
-    };
+      if (get_matched) return [];
+      return false;
+    }
     const permissions = await RedisStorage.redis.sMembers(this.uid + role);
     const matched_permissions = new Set<string>();
     for (const permission of permissions) {

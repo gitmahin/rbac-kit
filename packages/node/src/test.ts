@@ -34,10 +34,9 @@ await storage.addMPermissions("editor", [
 
 await storage.addRole("admin", {
   extends: ["user"],
+});
 
-})
-
-storage.addMPermissions("admin", ["tran:create", "tran:update"])
+storage.addMPermissions("admin", ["tran:create", "tran:update"]);
 
 const res = await storage.getPermissions("admin");
 const hasPostPermissions = await storage.hasPermissionByPattern(

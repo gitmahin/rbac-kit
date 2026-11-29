@@ -36,7 +36,7 @@ export class LocalStorage implements IStorage {
               unique_permissions.add(permission);
           } else {
             if (pattern !== "") unique_permissions.add(permission);
-            else break
+            else break;
           }
         }
       }
@@ -135,8 +135,9 @@ export class LocalStorage implements IStorage {
     const unique_permissions = new Set<string>();
     for (const role of extend_from) {
       const permissions = this.access.get(role)?.can;
-      if (!permissions?.size) return MESSAGE.nochange;
+      if (!permissions?.size) continue;
       for (const permission of permissions) {
+        if (!permission) continue;
         if (pattern) {
           if (
             wildcardMatch(permission, pattern, enableCaseInsensitive ?? false)
@@ -150,6 +151,7 @@ export class LocalStorage implements IStorage {
 
     if (!unique_permissions.size) return MESSAGE.nochange;
     for (const role of extend_to) {
+      if (!role) continue;
       if (!this.access.has(role))
         this.access.set(role, {
           can: new Set(EMPTY_SET_ITEM),
