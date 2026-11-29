@@ -39,7 +39,7 @@ export interface IStorage {
   hasRole(role: string): boolean | Promise<boolean>;
   getPermissions(role: string): string[] | undefined | Promise<string[]>;
   hasPermission(role: string, permission: string): boolean | Promise<boolean>;
-  herPermissionByPattern(
+  hasPermissionByPattern(
     role: string,
     pattern: string,
     options?: HasPermissionByPatternOptionsType

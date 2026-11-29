@@ -1,4 +1,3 @@
-import { RbacDataProvider } from "@/data-provider";
 import type {
   AddRoleOptionsType,
   HasPermissionByPatternOptionsType,
@@ -8,18 +7,17 @@ import { MESSAGE } from "@rbac/constants";
 import type { RedisClientType } from "../type";
 import { wildcardMatch } from "@/utils";
 
-export class RedisStorage extends RbacDataProvider implements IStorage {
+export class RedisStorage implements IStorage {
   static redis: RedisClientType;
   uid: string = "";
 
   constructor(redis: RedisClientType, uid: string) {
-    super();
     RedisStorage.redis = redis;
     this.uid = `${uid}:`;
   }
 
   async addRole(role: string, options?: AddRoleOptionsType): Promise<string> {
-    if (role == "") return MESSAGE.failed;
+    if (!role) return MESSAGE.failed;
     const roles = options?.extends;
     const pattern = options?.pattern;
 
@@ -35,7 +33,7 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
       const unique_permissions = new Set<string>();
       for (const permissions of data) {
         (permissions as unknown as string[]).map((item) => {
-          if (pattern && pattern != "") {
+          if (pattern) {
             if (
               wildcardMatch(
                 item,
@@ -58,14 +56,14 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
   }
 
   async addPermission(role: string, permission: string): Promise<string> {
-    if (role == "" || permission == "") return MESSAGE.failed;
+    if (!role || !permission) return MESSAGE.failed;
     const res = await RedisStorage.redis.sAdd(this.uid + role, permission);
     if (res == 1) return MESSAGE.success;
     else return MESSAGE.nochange;
   }
 
   async addMPermissions(role: string, permissions: string[]): Promise<string> {
-    if (role == "" || !permissions.length) return MESSAGE.failed;
+    if (!role || !permissions.length) return MESSAGE.failed;
     const res = await RedisStorage.redis.sAdd(this.uid + role, permissions);
     if (Number(res) >= 1) return MESSAGE.success;
     else return MESSAGE.nochange;
@@ -92,7 +90,7 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     const unique_permissions = new Set<string>();
     for (const permissions of data) {
       (permissions as unknown as string[]).map((item) => {
-        if (pattern && pattern != "") {
+        if (pattern) {
           if (wildcardMatch(item, pattern, enableCaseInsensitive))
             unique_permissions.add(item);
         } else {
@@ -110,7 +108,7 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
   }
 
   async getPermissions(role: string): Promise<string[]> {
-    if (role == "") return [];
+    if (!role) return [];
     // @ts-ignore
     return (await RedisStorage.redis.sMembers(this.uid + role)) ?? [];
   }
@@ -123,12 +121,12 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     );
   }
 
-  async herPermissionByPattern(
+  async hasPermissionByPattern(
     role: string,
     pattern: string,
     options?: HasPermissionByPatternOptionsType
   ): Promise<boolean | string[]> {
-    if (role == "" || pattern == "") return false;
+    if (!role || !pattern) return false;
     const permissions = await RedisStorage.redis.sMembers(this.uid + role);
     const matched_permissions = new Set<string>();
     const get_matched = options?.get_matched_permissions ?? false;
@@ -159,7 +157,7 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     role: string,
     permissions: string[]
   ): Promise<boolean> {
-    if (role == "" || !permissions.length) return false;
+    if (!role  || !permissions.length) return false;
     let is_has: boolean | null = null;
     const data = await RedisStorage.redis.smIsMember(
       this.uid + role,
@@ -186,7 +184,7 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     permissions: string[],
     output: "number" | "string" = "string"
   ): Promise<string[] | number[]> {
-    if (role == "" || !permissions.length) return [];
+    if (!role || !permissions.length) return [];
     const arr_str: string[] = [];
     const data = await RedisStorage.redis.smIsMember(
       this.uid + role,
@@ -210,7 +208,7 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     role: string,
     permissions: string[]
   ): Promise<string> {
-    if (role == "" || !permissions.length) return MESSAGE.failed;
+    if (!role  || !permissions.length) return MESSAGE.failed;
     const res = await RedisStorage.redis.sRem(this.uid + role, permissions);
     if (Number(res) >= 1) return MESSAGE.success;
     else return MESSAGE.nochange;
