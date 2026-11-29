@@ -1,11 +1,16 @@
-type PatternMatcherType = {
+export type PatternMatcherType = {
   pattern?: string;
   enableCaseInsensitive?: boolean;
 };
 
-type AddRoleOptionsType = {
+export type AddRoleOptionsType = {
   extends?: string[];
 } & PatternMatcherType;
+
+export type HasPermissionByPatternOptionsType = {
+  enableCaseInsensitive?: boolean;
+  get_matched_permissions?: boolean;
+};
 
 export interface IStorage {
   // Only create role
@@ -37,8 +42,8 @@ export interface IStorage {
   herPermissionByPattern(
     role: string,
     pattern: string,
-    enableCaseInsensitive?: boolean
-  ): boolean | Promise<boolean>;
+    options?: HasPermissionByPatternOptionsType
+  ): boolean | Promise<boolean | string[]> | string[];
   // Performs AND Operation
   hasBulkPermissions(
     role: string,

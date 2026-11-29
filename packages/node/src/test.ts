@@ -35,7 +35,10 @@ await storage.extendPermission({
 const res = await storage.getPermissions("admin");
 const hasPostPermissions = await storage.herPermissionByPattern(
   "admin",
-  "*:create"
+  "*:create",
+  {
+    get_matched_permissions: false,
+  }
 );
 // const res2 = await storage.getPermissions("custom");
 console.log(res);

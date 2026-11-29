@@ -1,5 +1,9 @@
 import { RbacDataProvider } from "@/data-provider";
-import type { AddRoleOptionsType, IStorage } from "@rbac/types";
+import type {
+  AddRoleOptionsType,
+  HasPermissionByPatternOptionsType,
+  IStorage,
+} from "@rbac/types";
 import { MESSAGE } from "@rbac/constants";
 import type { RedisClientType } from "../type";
 import { wildcardMatch } from "@/utils";
@@ -122,22 +126,32 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
   async herPermissionByPattern(
     role: string,
     pattern: string,
-    enableCaseInsensitive?: boolean
-  ): Promise<boolean> {
+    options?: HasPermissionByPatternOptionsType
+  ): Promise<boolean | string[]> {
     if (role == "" || pattern == "") return false;
     const permissions = await RedisStorage.redis.sMembers(this.uid + role);
+    const matched_permissions = new Set<string>();
+    const get_matched = options?.get_matched_permissions ?? false;
     for (const permission of permissions) {
+      const str_permission = String(permission);
       if (
         wildcardMatch(
-          String(permission),
+          String(str_permission),
           pattern,
-          enableCaseInsensitive ?? false
+          options?.enableCaseInsensitive ?? false
         )
       ) {
-        return true;
+        if (get_matched) {
+          matched_permissions.add(str_permission);
+        } else {
+          return true;
+        }
       }
     }
 
+    if (get_matched) {
+      return [...matched_permissions];
+    }
     return false;
   }
 
