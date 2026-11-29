@@ -104,8 +104,8 @@ describe("RedisStorage", () => {
         expect(spy).toHaveBeenCalledWith("admin");
       });
 
-      test("it should return only none item in array if no permission has been added", async () => {
-        expect(await storage.getPermissions("admin")).toEqual(["none"]);
+      test("it should return only __EMPTY__ item in array if no permission has been added", async () => {
+        expect(await storage.getPermissions("admin")).toEqual(["__EMPTY__"]);
       });
 
       test("it should return empty array of string if no role has been created", async () => {
@@ -125,7 +125,7 @@ describe("RedisStorage", () => {
         expect(spy).toHaveBeenCalledWith("admin", "post:delete");
         expect(res).toBe(MESSAGE.success);
         expect(sorted(await storage.getPermissions("admin"))).toEqual(
-          sorted(["none", "post:delete"])
+          sorted(["__EMPTY__", "post:delete"])
         );
       });
 
@@ -137,7 +137,7 @@ describe("RedisStorage", () => {
 
       test("it should return failed if empty string passed as permission", async () => {
         expect(await storage.addPermission("admin", "")).toBe(MESSAGE.failed);
-        expect(await storage.getPermissions("admin")).toEqual(["none"]);
+        expect(await storage.getPermissions("admin")).toEqual(["__EMPTY__"]);
       });
 
       test("it should return nochange when the same permission is created twice", async () => {
@@ -166,7 +166,7 @@ describe("RedisStorage", () => {
         ]);
 
         expect(sorted(await storage.getPermissions("admin"))).toEqual(
-          sorted(["none", "post:create", "post:update"])
+          sorted(["__EMPTY__", "post:create", "post:update"])
         );
         expect(res).toBe(MESSAGE.success);
       });
@@ -193,7 +193,7 @@ describe("RedisStorage", () => {
   });
 
   describe("Redis-specific behavior (no role pre-creation required)", () => {
-    test("addPermission creates the role implicitly, without the 'none' placeholder", async () => {
+    test("addPermission creates the role implicitly, without the '__EMPTY__' placeholder", async () => {
       expect(await storage.hasRole("admin")).toBe(false);
 
       expect(await storage.addPermission("admin", "post:create")).toBe(
@@ -204,7 +204,7 @@ describe("RedisStorage", () => {
       expect(await storage.getPermissions("admin")).toEqual(["post:create"]);
     });
 
-    test("addMPermissions creates the role implicitly, without the 'none' placeholder", async () => {
+    test("addMPermissions creates the role implicitly, without the '__EMPTY__' placeholder", async () => {
       const res = await storage.addMPermissions("admin", [
         "post:create",
         "post:update",
@@ -217,12 +217,12 @@ describe("RedisStorage", () => {
       );
     });
 
-    test("addRole on an implicitly created role adds 'none' and returns success", async () => {
+    test("addRole on an implicitly created role adds '__EMPTY__' and returns success", async () => {
       await storage.addPermission("admin", "post:create");
 
       expect(await storage.addRole("admin")).toBe(MESSAGE.success);
       expect(sorted(await storage.getPermissions("admin"))).toEqual(
-        sorted(["none", "post:create"])
+        sorted(["__EMPTY__", "post:create"])
       );
     });
 

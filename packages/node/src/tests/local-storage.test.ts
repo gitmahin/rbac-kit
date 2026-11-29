@@ -64,7 +64,7 @@ describe("LocalStorage", () => {
     test("addPermission should creates the role if role is missing and adds the permission", () => {
       expect(local.addPermission("admin", "post:delete")).toBe(MESSAGE.success);
       expect(local.hasRole("admin")).toBe(true);
-      expect(local.getPermissions("admin")).toEqual(["none", "post:delete"]);
+      expect(local.getPermissions("admin")).toEqual(["__EMPTY__", "post:delete"]);
     });
   });
 
@@ -88,10 +88,10 @@ describe("LocalStorage", () => {
         expect(spy).toHaveBeenCalledWith("admin");
       });
 
-      test("it should return only none item in array if no permission has been added", () => {
+      test("it should return only __EMPTY__ item in array if no permission has been added", () => {
         local.addRole("admin");
         const res = local.getPermissions("admin");
-        expect(res).toEqual(["none"]);
+        expect(res).toEqual(["__EMPTY__"]);
       });
 
       test("it should return empty array of string if no role has been created", () => {
@@ -112,7 +112,7 @@ describe("LocalStorage", () => {
 
         expect(spy).toHaveBeenCalledWith("admin", "post:delete");
         expect(res).toBe(MESSAGE.success);
-        expect(local.getPermissions("admin")).toEqual(["none", "post:delete"]);
+        expect(local.getPermissions("admin")).toEqual(["__EMPTY__", "post:delete"]);
       });
 
       test("it should return failed if empty string passed as role but permission is given", () => {
@@ -123,7 +123,7 @@ describe("LocalStorage", () => {
       test("it should return failed if empty string passed as permission", () => {
         const res = local.addPermission("admin", "");
         expect(res).toBe(MESSAGE.failed);
-        expect(local.getPermissions("admin")).toEqual(["none"]);
+        expect(local.getPermissions("admin")).toEqual(["__EMPTY__"]);
       });
 
       test("it should return nochange when the same permission is created twice", () => {
@@ -149,7 +149,7 @@ describe("LocalStorage", () => {
           "post:update",
         ]);
         expect(local.getPermissions("admin")).toEqual([
-          "none",
+          "__EMPTY__",
           "post:create",
           "post:update",
         ]);
@@ -178,7 +178,7 @@ describe("LocalStorage", () => {
       test("it should stop adding permission and return failed if empty string passed as permission for multiple permissions", () => {
         const res = local.addMPermissions("admin", ["post:update", ""]);
         expect(res).toBe(MESSAGE.failed);
-        expect(local.getPermissions("admin")).toEqual(["none", "post:update"]);
+        expect(local.getPermissions("admin")).toEqual(["__EMPTY__", "post:update"]);
       });
     });
   });
