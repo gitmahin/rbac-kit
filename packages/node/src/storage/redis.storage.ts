@@ -13,8 +13,33 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     this.uid = `${uid}:`;
   }
 
-  async addRole(role: string): Promise<string> {
+  async addRole(
+    role: string,
+    options?: {
+      extends?: string[];
+    }
+  ): Promise<string> {
     if (role == "") return MESSAGE.failed;
+    const roles = options?.extends;
+
+    if (roles) {
+      const multi = RedisStorage.redis.multi();
+      for (const role of roles) {
+        await multi.sMembers(this.uid + role);
+      }
+
+      const data = await multi.exec();
+
+      if (!data.length) return MESSAGE.nochange;
+      let unique_permissions = new Set<string>();
+      for (const permissions of data) {
+        (permissions as unknown as string[]).map((item) => {
+          unique_permissions.add(item);
+        });
+      }
+      if (!unique_permissions) return MESSAGE.nochange;
+      return await this.addMPermissions(role, [...unique_permissions])
+    }
     const res = await RedisStorage.redis.sAdd(this.uid + role, "none");
     if (res == 1) return MESSAGE.success;
     else return MESSAGE.nochange;
