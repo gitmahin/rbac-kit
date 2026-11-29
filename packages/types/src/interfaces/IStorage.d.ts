@@ -34,6 +34,11 @@ export interface IStorage {
   hasRole(role: string): boolean | Promise<boolean>;
   getPermissions(role: string): string[] | undefined | Promise<string[]>;
   hasPermission(role: string, permission: string): boolean | Promise<boolean>;
+  herPermissionByPattern(
+    role: string,
+    pattern: string,
+    enableCaseInsensitive?: boolean
+  ): boolean | Promise<boolean>;
   // Performs AND Operation
   hasBulkPermissions(
     role: string,

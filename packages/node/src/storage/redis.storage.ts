@@ -119,6 +119,28 @@ export class RedisStorage extends RbacDataProvider implements IStorage {
     );
   }
 
+  async herPermissionByPattern(
+    role: string,
+    pattern: string,
+    enableCaseInsensitive?: boolean
+  ): Promise<boolean> {
+    if (role == "" || pattern == "") return false;
+    const permissions = await RedisStorage.redis.sMembers(this.uid + role);
+    for (const permission of permissions) {
+      if (
+        wildcardMatch(
+          String(permission),
+          pattern,
+          enableCaseInsensitive ?? false
+        )
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   async hasBulkPermissions(
     role: string,
     permissions: string[]

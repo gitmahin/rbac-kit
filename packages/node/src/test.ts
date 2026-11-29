@@ -23,20 +23,23 @@ await storage.addMPermissions("editor", [
   "video:delete",
   "video:update",
 ]);
-await storage.addRole("admin");
+// await storage.addRole("admin");
 
 // await storage.addRole("custom")
 
-// await storage.extendPermission({
-//   extend_from: ["user", "editor"],
-//   extend_to: ["admin", "custom"],
-//   pattern: "*:Create",
-//   enableCaseInsensitive: true,
-// });
+await storage.extendPermission({
+  extend_from: ["user", "editor"],
+  extend_to: ["admin", "custom"],
+});
 
 const res = await storage.getPermissions("admin");
+const hasPostPermissions = await storage.herPermissionByPattern(
+  "admin",
+  "*:create"
+);
 // const res2 = await storage.getPermissions("custom");
 console.log(res);
+console.log(hasPostPermissions);
 // console.log("=======================");
 // console.log(res2);
 // console.log("Done");
