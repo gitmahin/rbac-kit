@@ -1,3 +1,6 @@
+import "dotenv/config";
+import { drizzle } from "drizzle-orm/node-postgres";
+
 export function wildcardMatch(
   str: string,
   pattern: string,
@@ -15,3 +18,5 @@ export function wildcardMatch(
   );
   return regex.test(str);
 }
+
+export const db = drizzle(process.env.DATABASE_URL!);

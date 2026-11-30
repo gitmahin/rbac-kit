@@ -19,6 +19,7 @@
     "dev": "tsx src/index.ts",
     "build": "tsdown",
     "test": "vitest",
+    "db:reset": "tsx ./src/database/reset.db.ts",
     "test:real": "cross-env USE_REAL_REDIS=1 vitest"
   },
   "homepage": "https://github.com/gitmahin/rbac/tree/main/packages/node#readme",
@@ -46,9 +47,17 @@
   "devDependencies": {
     "@rbac/constants": "workspace:*",
     "@rbac/eslint-config": "workspace:*",
-    "@rbac/typescript-config": "workspace:*"
+    "@rbac/typescript-config": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "1.0.0-rc.6"
   },
   "peerDependencies": {
     "redis": "^6.4.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "1.0.0-rc.6",
+    "pg": "^8.23.1",
+    "uuid": "^14.0.3"
   }
 }

@@ -1,0 +1,55 @@
+CREATE TABLE "permissions_table" (
+	"id" uuid PRIMARY KEY UNIQUE,
+	"resource" varchar(100) NOT NULL,
+	"action" varchar(100) NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "policies_with_permissions" (
+	"policy_id" uuid NOT NULL,
+	"permission_id" uuid NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "policies_table" (
+	"id" uuid PRIMARY KEY UNIQUE,
+	"name" varchar(100) NOT NULL,
+	"desc" varchar(500),
+	"udpated_at" timestamp with time zone,
+	"created_at" timestamp with time zone NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "roles_with_policies" (
+	"role_id" uuid NOT NULL,
+	"policy_id" uuid NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "roles_table" (
+	"id" uuid PRIMARY KEY UNIQUE,
+	"name" varchar(100) NOT NULL,
+	"desc" varchar(500),
+	"udpated_at" timestamp with time zone,
+	"created_at" timestamp with time zone NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "users_with_policies" (
+	"user_id" uuid NOT NULL,
+	"policy_id" uuid NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "users_with_roles" (
+	"user_id" uuid NOT NULL,
+	"role_id" uuid NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "users_table" (
+	"id" uuid PRIMARY KEY UNIQUE,
+	"name" varchar(200)
+);
+--> statement-breakpoint
+ALTER TABLE "policies_with_permissions" ADD CONSTRAINT "policies_with_permissions_policy_id_policies_table_id_fkey" FOREIGN KEY ("policy_id") REFERENCES "policies_table"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "policies_with_permissions" ADD CONSTRAINT "policies_with_permissions_VouBkwrQ4jZM_fkey" FOREIGN KEY ("permission_id") REFERENCES "permissions_table"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "roles_with_policies" ADD CONSTRAINT "roles_with_policies_role_id_roles_table_id_fkey" FOREIGN KEY ("role_id") REFERENCES "roles_table"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "roles_with_policies" ADD CONSTRAINT "roles_with_policies_policy_id_policies_table_id_fkey" FOREIGN KEY ("policy_id") REFERENCES "policies_table"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "users_with_policies" ADD CONSTRAINT "users_with_policies_user_id_users_table_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users_table"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "users_with_policies" ADD CONSTRAINT "users_with_policies_policy_id_policies_table_id_fkey" FOREIGN KEY ("policy_id") REFERENCES "policies_table"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "users_with_roles" ADD CONSTRAINT "users_with_roles_user_id_users_table_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users_table"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "users_with_roles" ADD CONSTRAINT "users_with_roles_role_id_roles_table_id_fkey" FOREIGN KEY ("role_id") REFERENCES "roles_table"("id") ON DELETE CASCADE;
