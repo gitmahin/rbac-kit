@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "1a39f3c2-4933-4bfd-a3c6-aeb2abad2d05",
+  "id": "584e5460-b502-47a1-a3dc-57562a0f9786",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
@@ -108,6 +108,27 @@
         "n|rel|public.users_table_id_key"
       ],
       "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "permissions_table",
+        "uq_resource_action"
+      ],
+      "writes": [
+        "s|idx|public.uq_resource_action",
+        "n|idx|public.uq_resource_action",
+        "e|idx|public.uq_resource_action",
+        "n|rel|public.uq_resource_action"
+      ],
+      "reads": [
+        "n|tbl|public.permissions_table",
+        "n|sch|public",
+        "n|col|public.permissions_table.resource",
+        "n|col|public.permissions_table.action"
+      ]
     },
     {
       "statementType": "create_fk",
@@ -609,6 +630,33 @@
       "generated": null,
       "identity": null,
       "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "permissions_table",
+      "name": "uq_resource_action",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "resource",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "action",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
     },
     {
       "schema": "public",

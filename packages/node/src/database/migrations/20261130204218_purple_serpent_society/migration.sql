@@ -45,6 +45,7 @@ CREATE TABLE "users_table" (
 	"name" varchar(200)
 );
 --> statement-breakpoint
+CREATE UNIQUE INDEX "uq_resource_action" ON "permissions_table" ("resource","action");--> statement-breakpoint
 ALTER TABLE "policies_with_permissions" ADD CONSTRAINT "policies_with_permissions_policy_id_policies_table_id_fkey" FOREIGN KEY ("policy_id") REFERENCES "policies_table"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "policies_with_permissions" ADD CONSTRAINT "policies_with_permissions_VouBkwrQ4jZM_fkey" FOREIGN KEY ("permission_id") REFERENCES "permissions_table"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "roles_with_policies" ADD CONSTRAINT "roles_with_policies_role_id_roles_table_id_fkey" FOREIGN KEY ("role_id") REFERENCES "roles_table"("id") ON DELETE CASCADE;--> statement-breakpoint

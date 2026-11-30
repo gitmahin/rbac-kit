@@ -1,0 +1,1 @@
+ALTER TABLE "roles_table" ADD CONSTRAINT "roles_table_name_key" UNIQUE("name");

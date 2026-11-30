@@ -1,0 +1,1 @@
+ALTER TABLE "policies_table" ADD CONSTRAINT "policies_table_name_key" UNIQUE("name");

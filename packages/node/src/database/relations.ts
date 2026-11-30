@@ -7,10 +7,12 @@ import { v4 as uuidv4 } from "uuid";
 export const users_table = pgTable("users_table", {
   id: t.uuid().unique().primaryKey().notNull().$defaultFn(uuidv4),
   name: t.varchar({ length: 200 }),
+  isolation: t.varchar({ length: 100 }).unique(),
 });
 
-const tables = new HybridAdapter().getTablesAndRelations({
+const tables = new HybridAdapter("MyCompany").getTablesAndRelations({
   user_reference_id: users_table.id,
+  isolation_reference_id: users_table.isolation,
 });
 
 const {
@@ -22,8 +24,6 @@ const {
   policiesWithPermissions,
   usersWithRoles,
 } = tables;
-
-export { tables };
 
 export {
   roles_table,

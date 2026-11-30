@@ -1,10 +1,6 @@
 import { wildcardMatch } from "@/utils";
 import { MESSAGE } from "@rbac/constants";
-
-type PermissionType = {
-  resource: string;
-  action: string;
-};
+import type { PermissionType } from "./type";
 
 type UserType = {
   policies: Set<string>;
@@ -30,25 +26,37 @@ export class LocalAdapter {
     return MESSAGE.success;
   }
 
-  attachPermissions(policyName: string, permissions: PermissionType[]): string {
+  attachPermissions(
+    policyName: string,
+    permissions: PermissionType[] | string[]
+  ): string {
     if (!policyName || !permissions.length) return MESSAGE.failed;
     if (!this.policies.has(policyName)) MESSAGE.failed;
-    for (const { resource, action } of permissions) {
-      if (!resource || !action) continue;
-      const permission_rn = `${resource}:${action}`;
-      this.policies.get(policyName)?.add(permission_rn);
+    for (const permission of permissions) {
+      const key =
+        typeof permission === "string"
+          ? permission
+          : `${permission.resource}:${permission.action}`;
+      if (!key || key == ":") continue;
+      this.policies.get(policyName)?.add(key);
     }
 
     return MESSAGE.success;
   }
 
-  revokePermissions(policyName: string, permissions: PermissionType[]): string {
+  revokePermissions(
+    policyName: string,
+    permissions: PermissionType[] | string[]
+  ): string {
     if (!policyName || !permissions.length) return MESSAGE.failed;
     if (!this.policies.has(policyName)) MESSAGE.failed;
-    for (const { resource, action } of permissions) {
-      if (!resource || !action) continue;
-      const permission_rn = `${resource}:${action}`;
-      this.policies.get(policyName)?.delete(permission_rn);
+    for (const permission of permissions) {
+      const key =
+        typeof permission === "string"
+          ? permission
+          : `${permission.resource}:${permission.action}`;
+      if (!key || key == ":") continue;
+      this.policies.get(policyName)?.delete(key);
     }
     return MESSAGE.success;
   }
@@ -65,18 +73,20 @@ export class LocalAdapter {
     return MESSAGE.success;
   }
 
-  attachRolePolicies(roleName: string, policies: string[]): string {
+  attachPoliciesToRole(roleName: string, policies: string[]): string {
     if (!roleName || !policies.length) return MESSAGE.failed;
     if (!this.roles.has(roleName)) return MESSAGE.failed;
     for (const policy of policies) {
       if (!policy) continue;
+      if (!this.policies.has(policy))
+        throw new Error("One or more policies do not exist");
       this.roles.get(roleName)?.add(policy);
     }
 
     return MESSAGE.success;
   }
 
-  removeRolePolicies(roleName: string, policies: string[]): string {
+  removePoliciesFromRole(roleName: string, policies: string[]): string {
     if (!roleName || !policies.length) return MESSAGE.failed;
     if (!this.roles.has(roleName)) return MESSAGE.failed;
     for (const policy of policies) {
@@ -96,6 +106,8 @@ export class LocalAdapter {
     if (!roles.length) return MESSAGE.failed;
     for (const role of roles) {
       if (!role) continue;
+      if (!this.roles.has(role))
+        throw new Error("One or more roles do not exist");
       this.user.roles.add(role);
     }
     return MESSAGE.success;
@@ -105,6 +117,8 @@ export class LocalAdapter {
     if (!policies.length) return MESSAGE.failed;
     for (const policy of policies) {
       if (!policy) continue;
+      if (!this.policies.has(policy))
+        throw new Error("One or more policies do not exist");
       this.user.policies.add(policy);
     }
     return MESSAGE.success;
