@@ -23,7 +23,7 @@ export const mockRedis = (
 };
 
 export const USE_REAL = process.env.USE_REAL_REDIS === "1";
-export const PREFIX = process.env.REDIS_TEST_PREFIX ?? "rbac-test";
+export const PREFIX = `${process.env.REDIS_TEST_PREFIX ?? "rbac-test"}:${process.env.VITEST_POOL_ID ?? "0"}`;
 
 export const redis: any = USE_REAL
   ? createClient({
@@ -170,3 +170,17 @@ export function createMockRedis() {
 
   return { redis: client, sets, hashes, strings };
 }
+
+export const sorted = (arr: string[] | string) =>
+  Array.isArray(arr) ? [...arr].sort() : arr;
+
+export const clearTestKeys = async () => {
+  const keys: string[] = [];
+  for await (const batch of redis.scanIterator({
+    MATCH: `${PREFIX}:*`,
+    COUNT: 100,
+  })) {
+    Array.isArray(batch) ? keys.push(...batch) : keys.push(batch);
+  }
+  if (keys.length) await redis.del(keys);
+};

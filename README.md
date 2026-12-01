@@ -11,7 +11,7 @@
 
 <div align="center">
 
-**Type-safe role-based access control for Node.js, with in-memory and Redis storage.**
+**Type-safe multi-tenant RBAC (Role-Based Access Control) for Node.js, designed to manage roles, permissions, and access control across isolated tenants and applications.**
 
 [![npm version](https://img.shields.io/npm/v/@rbac-kit/node?style=for-the-badge&logo=npm&color=cb3837)](https://www.npmjs.com/package/@rbac-kit/node)
 [![npm downloads](https://img.shields.io/npm/dm/@rbac-kit/node?style=for-the-badge&logo=npm&color=blue)](https://www.npmjs.com/package/@rbac-kit/node)
@@ -77,3 +77,17 @@ const rbac = createRbacStorage(RedisStorage, redis, "user");
 await rbac.addPermission("admin", "post:delete");
 ```
 [**See Full Documentation**](https://github.com/gitmahin/rbac-kit/tree/main/packages/node#readme)
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! If you find a bug, have a feature request, or want to improve the code, please open an issue or submit a pull request on the [GitHub repository](https://github.com/gitmahin/rbac-kit).
+
+---
+
+<div align="center">
+
+Made with ❤️ by [gitmahin](https://github.com/gitmahin) · If this helped you, consider giving it a ⭐
+
+</div>

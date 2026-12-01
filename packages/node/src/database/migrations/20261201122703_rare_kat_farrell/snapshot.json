@@ -1,0 +1,1079 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4515a94b-2254-4291-ad2a-0c02a592ef4d",
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "permissions_table"],
+      "writes": [
+        "s|tbl|public.permissions_table",
+        "n|tbl|public.permissions_table",
+        "e|tbl|public.permissions_table",
+        "n|rel|public.permissions_table",
+        "n|type|public.permissions_table",
+        "n|rel|public.permissions_table_pkey",
+        "n|rel|public.permissions_table_id_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "policies_with_permissions"],
+      "writes": [
+        "s|tbl|public.policies_with_permissions",
+        "n|tbl|public.policies_with_permissions",
+        "e|tbl|public.policies_with_permissions",
+        "n|rel|public.policies_with_permissions",
+        "n|type|public.policies_with_permissions",
+        "n|rel|public.policies_with_permissions_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "policies_table"],
+      "writes": [
+        "s|tbl|public.policies_table",
+        "n|tbl|public.policies_table",
+        "e|tbl|public.policies_table",
+        "n|rel|public.policies_table",
+        "n|type|public.policies_table",
+        "n|rel|public.policies_table_pkey",
+        "n|rel|public.policies_table_id_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "roles_with_policies"],
+      "writes": [
+        "s|tbl|public.roles_with_policies",
+        "n|tbl|public.roles_with_policies",
+        "e|tbl|public.roles_with_policies",
+        "n|rel|public.roles_with_policies",
+        "n|type|public.roles_with_policies",
+        "n|rel|public.roles_with_policies_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "roles_table"],
+      "writes": [
+        "s|tbl|public.roles_table",
+        "n|tbl|public.roles_table",
+        "e|tbl|public.roles_table",
+        "n|rel|public.roles_table",
+        "n|type|public.roles_table",
+        "n|rel|public.roles_table_pkey",
+        "n|rel|public.roles_table_id_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "users_with_policies"],
+      "writes": [
+        "s|tbl|public.users_with_policies",
+        "n|tbl|public.users_with_policies",
+        "e|tbl|public.users_with_policies",
+        "n|rel|public.users_with_policies",
+        "n|type|public.users_with_policies",
+        "n|rel|public.users_with_policies_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "users_with_roles"],
+      "writes": [
+        "s|tbl|public.users_with_roles",
+        "n|tbl|public.users_with_roles",
+        "e|tbl|public.users_with_roles",
+        "n|rel|public.users_with_roles",
+        "n|type|public.users_with_roles",
+        "n|rel|public.users_with_roles_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "users_table"],
+      "writes": [
+        "s|tbl|public.users_table",
+        "n|tbl|public.users_table",
+        "e|tbl|public.users_table",
+        "n|rel|public.users_table",
+        "n|type|public.users_table",
+        "n|rel|public.users_table_pkey",
+        "n|rel|public.users_table_id_key",
+        "n|rel|public.users_table_isolation_key"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "permissions_table",
+        "uq_resource_action"
+      ],
+      "writes": [
+        "s|idx|public.uq_resource_action",
+        "n|idx|public.uq_resource_action",
+        "e|idx|public.uq_resource_action",
+        "n|rel|public.uq_resource_action"
+      ],
+      "reads": [
+        "n|tbl|public.permissions_table",
+        "n|sch|public",
+        "n|col|public.permissions_table.resource",
+        "n|col|public.permissions_table.action"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "policies_table",
+        "uq_policyname_isolate"
+      ],
+      "writes": [
+        "s|idx|public.uq_policyname_isolate",
+        "n|idx|public.uq_policyname_isolate",
+        "e|idx|public.uq_policyname_isolate",
+        "n|rel|public.uq_policyname_isolate"
+      ],
+      "reads": [
+        "n|tbl|public.policies_table",
+        "n|sch|public",
+        "n|col|public.policies_table.isolation_id",
+        "n|col|public.policies_table.name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "roles_table",
+        "uq_rolename_isolate"
+      ],
+      "writes": [
+        "s|idx|public.uq_rolename_isolate",
+        "n|idx|public.uq_rolename_isolate",
+        "e|idx|public.uq_rolename_isolate",
+        "n|rel|public.uq_rolename_isolate"
+      ],
+      "reads": [
+        "n|tbl|public.roles_table",
+        "n|sch|public",
+        "n|col|public.roles_table.isolation_id",
+        "n|col|public.roles_table.name"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "policies_with_permissions"],
+      "writes": [
+        "s|fk|public.policies_with_permissions.policies_with_permissions_policy_id_policies_table_id_fkey",
+        "n|fk|public.policies_with_permissions.policies_with_permissions_policy_id_policies_table_id_fkey",
+        "e|fk|public.policies_with_permissions.policies_with_permissions_policy_id_policies_table_id_fkey",
+        "n|con|public.policies_with_permissions.policies_with_permissions_policy_id_policies_table_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.policies_with_permissions",
+        "n|sch|public",
+        "n|tbl|public.policies_table",
+        "n|sch|public",
+        "n|col|public.policies_with_permissions.policy_id",
+        "n|col|public.policies_table.id",
+        "e|uniqueness|public.policies_table.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "policies_with_permissions"],
+      "writes": [
+        "s|fk|public.policies_with_permissions.policies_with_permissions_VouBkwrQ4jZM_fkey",
+        "n|fk|public.policies_with_permissions.policies_with_permissions_VouBkwrQ4jZM_fkey",
+        "e|fk|public.policies_with_permissions.policies_with_permissions_VouBkwrQ4jZM_fkey",
+        "n|con|public.policies_with_permissions.policies_with_permissions_VouBkwrQ4jZM_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.policies_with_permissions",
+        "n|sch|public",
+        "n|tbl|public.permissions_table",
+        "n|sch|public",
+        "n|col|public.policies_with_permissions.permission_id",
+        "n|col|public.permissions_table.id",
+        "e|uniqueness|public.permissions_table.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "policies_table"],
+      "writes": [
+        "s|fk|public.policies_table.policies_table_isolation_id_users_table_isolation_fkey",
+        "n|fk|public.policies_table.policies_table_isolation_id_users_table_isolation_fkey",
+        "e|fk|public.policies_table.policies_table_isolation_id_users_table_isolation_fkey",
+        "n|con|public.policies_table.policies_table_isolation_id_users_table_isolation_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.policies_table",
+        "n|sch|public",
+        "n|tbl|public.users_table",
+        "n|sch|public",
+        "n|col|public.policies_table.isolation_id",
+        "n|col|public.users_table.isolation",
+        "e|uniqueness|public.users_table.isolation"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "roles_with_policies"],
+      "writes": [
+        "s|fk|public.roles_with_policies.roles_with_policies_role_id_roles_table_id_fkey",
+        "n|fk|public.roles_with_policies.roles_with_policies_role_id_roles_table_id_fkey",
+        "e|fk|public.roles_with_policies.roles_with_policies_role_id_roles_table_id_fkey",
+        "n|con|public.roles_with_policies.roles_with_policies_role_id_roles_table_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.roles_with_policies",
+        "n|sch|public",
+        "n|tbl|public.roles_table",
+        "n|sch|public",
+        "n|col|public.roles_with_policies.role_id",
+        "n|col|public.roles_table.id",
+        "e|uniqueness|public.roles_table.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "roles_with_policies"],
+      "writes": [
+        "s|fk|public.roles_with_policies.roles_with_policies_policy_id_policies_table_id_fkey",
+        "n|fk|public.roles_with_policies.roles_with_policies_policy_id_policies_table_id_fkey",
+        "e|fk|public.roles_with_policies.roles_with_policies_policy_id_policies_table_id_fkey",
+        "n|con|public.roles_with_policies.roles_with_policies_policy_id_policies_table_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.roles_with_policies",
+        "n|sch|public",
+        "n|tbl|public.policies_table",
+        "n|sch|public",
+        "n|col|public.roles_with_policies.policy_id",
+        "n|col|public.policies_table.id",
+        "e|uniqueness|public.policies_table.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "roles_table"],
+      "writes": [
+        "s|fk|public.roles_table.roles_table_isolation_id_users_table_isolation_fkey",
+        "n|fk|public.roles_table.roles_table_isolation_id_users_table_isolation_fkey",
+        "e|fk|public.roles_table.roles_table_isolation_id_users_table_isolation_fkey",
+        "n|con|public.roles_table.roles_table_isolation_id_users_table_isolation_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.roles_table",
+        "n|sch|public",
+        "n|tbl|public.users_table",
+        "n|sch|public",
+        "n|col|public.roles_table.isolation_id",
+        "n|col|public.users_table.isolation",
+        "e|uniqueness|public.users_table.isolation"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "users_with_policies"],
+      "writes": [
+        "s|fk|public.users_with_policies.users_with_policies_user_id_users_table_id_fkey",
+        "n|fk|public.users_with_policies.users_with_policies_user_id_users_table_id_fkey",
+        "e|fk|public.users_with_policies.users_with_policies_user_id_users_table_id_fkey",
+        "n|con|public.users_with_policies.users_with_policies_user_id_users_table_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.users_with_policies",
+        "n|sch|public",
+        "n|tbl|public.users_table",
+        "n|sch|public",
+        "n|col|public.users_with_policies.user_id",
+        "n|col|public.users_table.id",
+        "e|uniqueness|public.users_table.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "users_with_policies"],
+      "writes": [
+        "s|fk|public.users_with_policies.users_with_policies_policy_id_policies_table_id_fkey",
+        "n|fk|public.users_with_policies.users_with_policies_policy_id_policies_table_id_fkey",
+        "e|fk|public.users_with_policies.users_with_policies_policy_id_policies_table_id_fkey",
+        "n|con|public.users_with_policies.users_with_policies_policy_id_policies_table_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.users_with_policies",
+        "n|sch|public",
+        "n|tbl|public.policies_table",
+        "n|sch|public",
+        "n|col|public.users_with_policies.policy_id",
+        "n|col|public.policies_table.id",
+        "e|uniqueness|public.policies_table.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "users_with_roles"],
+      "writes": [
+        "s|fk|public.users_with_roles.users_with_roles_user_id_users_table_id_fkey",
+        "n|fk|public.users_with_roles.users_with_roles_user_id_users_table_id_fkey",
+        "e|fk|public.users_with_roles.users_with_roles_user_id_users_table_id_fkey",
+        "n|con|public.users_with_roles.users_with_roles_user_id_users_table_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.users_with_roles",
+        "n|sch|public",
+        "n|tbl|public.users_table",
+        "n|sch|public",
+        "n|col|public.users_with_roles.user_id",
+        "n|col|public.users_table.id",
+        "e|uniqueness|public.users_table.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "users_with_roles"],
+      "writes": [
+        "s|fk|public.users_with_roles.users_with_roles_role_id_roles_table_id_fkey",
+        "n|fk|public.users_with_roles.users_with_roles_role_id_roles_table_id_fkey",
+        "e|fk|public.users_with_roles.users_with_roles_role_id_roles_table_id_fkey",
+        "n|con|public.users_with_roles.users_with_roles_role_id_roles_table_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.users_with_roles",
+        "n|sch|public",
+        "n|tbl|public.roles_table",
+        "n|sch|public",
+        "n|col|public.users_with_roles.role_id",
+        "n|col|public.roles_table.id",
+        "e|uniqueness|public.roles_table.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "permissions_table",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "policies_with_permissions",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "policies_table",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "roles_with_policies",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "roles_table",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "users_with_policies",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "users_with_roles",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "users_table",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "permissions_table",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "permissions_table",
+      "name": "resource",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "permissions_table",
+      "name": "action",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "policies_with_permissions",
+      "name": "policy_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "policies_with_permissions",
+      "name": "permission_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "isolation_id",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "name",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "desc",
+      "type": "varchar(500)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "udpated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "roles_with_policies",
+      "name": "role_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "roles_with_policies",
+      "name": "policy_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "isolation_id",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "name",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "desc",
+      "type": "varchar(500)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "udpated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_policies",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_policies",
+      "name": "policy_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_roles",
+      "name": "user_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_roles",
+      "name": "role_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users_table",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users_table",
+      "name": "name",
+      "type": "varchar(200)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "users_table",
+      "name": "isolation",
+      "type": "varchar(100)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "permissions_table",
+      "name": "uq_resource_action",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "resource",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "action",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "uq_policyname_isolate",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "isolation_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "name",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "uq_rolename_isolate",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "isolation_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "name",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "policies_with_permissions",
+      "name": "policies_with_permissions_policy_id_policies_table_id_fkey",
+      "nameExplicit": false,
+      "columns": ["policy_id"],
+      "schemaTo": "public",
+      "tableTo": "policies_table",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "policies_with_permissions",
+      "name": "policies_with_permissions_VouBkwrQ4jZM_fkey",
+      "nameExplicit": false,
+      "columns": ["permission_id"],
+      "schemaTo": "public",
+      "tableTo": "permissions_table",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "policies_table_isolation_id_users_table_isolation_fkey",
+      "nameExplicit": false,
+      "columns": ["isolation_id"],
+      "schemaTo": "public",
+      "tableTo": "users_table",
+      "columnsTo": ["isolation"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "roles_with_policies",
+      "name": "roles_with_policies_role_id_roles_table_id_fkey",
+      "nameExplicit": false,
+      "columns": ["role_id"],
+      "schemaTo": "public",
+      "tableTo": "roles_table",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "roles_with_policies",
+      "name": "roles_with_policies_policy_id_policies_table_id_fkey",
+      "nameExplicit": false,
+      "columns": ["policy_id"],
+      "schemaTo": "public",
+      "tableTo": "policies_table",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "roles_table_isolation_id_users_table_isolation_fkey",
+      "nameExplicit": false,
+      "columns": ["isolation_id"],
+      "schemaTo": "public",
+      "tableTo": "users_table",
+      "columnsTo": ["isolation"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_policies",
+      "name": "users_with_policies_user_id_users_table_id_fkey",
+      "nameExplicit": false,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users_table",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_policies",
+      "name": "users_with_policies_policy_id_policies_table_id_fkey",
+      "nameExplicit": false,
+      "columns": ["policy_id"],
+      "schemaTo": "public",
+      "tableTo": "policies_table",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_roles",
+      "name": "users_with_roles_user_id_users_table_id_fkey",
+      "nameExplicit": false,
+      "columns": ["user_id"],
+      "schemaTo": "public",
+      "tableTo": "users_table",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_roles",
+      "name": "users_with_roles_role_id_roles_table_id_fkey",
+      "nameExplicit": false,
+      "columns": ["role_id"],
+      "schemaTo": "public",
+      "tableTo": "roles_table",
+      "columnsTo": ["id"],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "policies_with_permissions",
+      "name": "policies_with_permissions_pkey",
+      "columns": ["policy_id", "permission_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "roles_with_policies",
+      "name": "roles_with_policies_pkey",
+      "columns": ["role_id", "policy_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_policies",
+      "name": "users_with_policies_pkey",
+      "columns": ["user_id", "policy_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "users_with_roles",
+      "name": "users_with_roles_pkey",
+      "columns": ["user_id", "role_id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "permissions_table",
+      "name": "permissions_table_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "policies_table_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "roles_table_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "users_table",
+      "name": "users_table_pkey",
+      "columns": ["id"],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "permissions_table",
+      "name": "permissions_table_id_key",
+      "nameExplicit": false,
+      "columns": ["id"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "policies_table",
+      "name": "policies_table_id_key",
+      "nameExplicit": false,
+      "columns": ["id"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "roles_table",
+      "name": "roles_table_id_key",
+      "nameExplicit": false,
+      "columns": ["id"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "users_table",
+      "name": "users_table_id_key",
+      "nameExplicit": false,
+      "columns": ["id"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "users_table",
+      "name": "users_table_isolation_key",
+      "nameExplicit": false,
+      "columns": ["isolation"],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    }
+  ]
+}
