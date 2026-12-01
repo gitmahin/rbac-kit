@@ -256,8 +256,6 @@ rbac.listUserPermissionsByPattern("*:read");               // ["post:read", ...]
 rbac.getHasPermissions(["post:read", "post:ban"]);         // ["post:read"]
 ```
 
-Permissions can be strings (`"post:read"`) or `{ resource, action }` objects.
-
 ### Methods
 
 | Group | Method |
