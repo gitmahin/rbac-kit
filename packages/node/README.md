@@ -52,7 +52,7 @@
 - [Return values](#return-values)
 - [Complexity](#complexity)
 - [Known limitations](#known-limitations)
-- [Migrating from 1.6.0](#migrating-from-1x)
+- [Migrating from 1.6.0](#migrating-from-160)
 - [License](#license)
 
 ## Choosing an adapter
