@@ -189,7 +189,6 @@ type HybridAdapterConfig = {
 export class HybridAdapter {
   static redis: RedisClientType;
   private readonly redis_key: string;
-  private effective?: Set<string>;
   private tables?: ReturnType<typeof getTablesAndRelations>;
   private readonly isolation_id: string;
   private readonly db: unknown;
@@ -225,7 +224,12 @@ export class HybridAdapter {
         const [existingPolicy] = await tx
           .select({ id: this.tables!.policies_table.id })
           .from(this.tables!.policies_table)
-          .where(eq(this.tables!.policies_table.name, name))
+          .where(
+            and(
+              eq(this.tables!.policies_table.name, name),
+              eq(this.tables!.policies_table.isolation_id, this.isolation_id)
+            )
+          )
           .limit(1);
 
         if (existingPolicy) {
@@ -238,7 +242,7 @@ export class HybridAdapter {
           isolation_id: this.isolation_id,
         });
       });
-      if (!this.options?.on_data_change?.clear_cache) {
+      if (this.options?.on_data_change?.clear_cache !== false) {
         await this.clearAllCache();
       }
       return MESSAGE.success;
@@ -264,7 +268,7 @@ export class HybridAdapter {
 
       if (!deletedPolicy) return MESSAGE.failed;
 
-      if (!this.options?.on_data_change?.clear_cache) {
+      if (this.options?.on_data_change?.clear_cache !== false) {
         await this.clearAllCache();
       }
 
@@ -851,7 +855,7 @@ export class HybridAdapter {
   }
 
   async listUserPolicies(user_id: string): Promise<string[]> {
-    if (!user_id) return [];
+    if (!user_id || user_id == "") return [];
 
     const tables = this.tables!;
     // @ts-ignore
@@ -873,7 +877,7 @@ export class HybridAdapter {
   }
 
   async listUserRoles(user_id: string): Promise<string[]> {
-    if (!user_id) return [];
+    if (!user_id || user_id == "") return [];
 
     const tables = this.tables!;
     // @ts-ignore
@@ -895,7 +899,6 @@ export class HybridAdapter {
   }
 
   private async getAllPermissions(user_id: string): Promise<Set<string>> {
-    if (this.effective) return this.effective;
     const user_provided_cache_options = this.options?.cache?.all_permissions;
 
     if (!user_provided_cache_options?.disable_cache) {
@@ -904,7 +907,7 @@ export class HybridAdapter {
       )) as unknown as string[];
 
       if (cached_permissions.length) {
-        return (this.effective = new Set<string>(cached_permissions));
+        return new Set<string>(cached_permissions);
       }
     }
 
@@ -976,13 +979,14 @@ export class HybridAdapter {
       }
     }
 
-    return (this.effective = unique_permissions);
+    return unique_permissions;
   }
 
   async hasPermission(
     user_id: string,
     permission: string | PermissionType
   ): Promise<boolean> {
+    if (!user_id || user_id == "") return false;
     const key =
       typeof permission === "string"
         ? permission
@@ -1131,7 +1135,7 @@ export class HybridAdapter {
   }
 
   async clearSingleUserCache(user_id: string) {
-    const pattern = this.redis_key + user_id + ":*";
+    const pattern = this.redis_key + user_id + "*";
     let cursor = "0";
 
     do {

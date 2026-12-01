@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "f572b67b-dbcb-40ae-ad34-21a15529abf4",
+  "id": "bf9f483b-e0e1-4420-83cd-94eef8bd9c45",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {

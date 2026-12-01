@@ -3,7 +3,8 @@ import { sql } from "drizzle-orm";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
-import { db } from "@/utils";
+import { db } from "./relations";
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const reset_sql_file_path = path.join(__dirname, "reset.db.sql");

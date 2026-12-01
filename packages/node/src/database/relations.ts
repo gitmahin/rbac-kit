@@ -14,7 +14,7 @@ export const users_table = pgTable("users_table", {
   isolation: t.varchar({ length: 100 }).unique(),
 });
 
-const tables = getTablesAndRelations({
+export const tables = getTablesAndRelations({
   user_reference_id: users_table.id,
   isolation_reference_id: users_table.isolation,
 });
@@ -133,16 +133,14 @@ export const storage = createRbacStorage(HybridAdapter, {
   options: {
     cache: {
       permissions_by_pattern: {
-        disable_cache: false,
-        seconds: 20,
+        seconds: 30,
       },
       all_permissions: {
-        disable_cache: false,
-        seconds: 20,
+        seconds: 30,
       },
     },
     on_data_change: {
-      clear_cache: false,
+      clear_cache: true,
     },
   },
 });
