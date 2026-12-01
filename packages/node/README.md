@@ -330,7 +330,6 @@ export {
 };
 
 // Register these tables in your Drizzle relations (`defineRelations`), using the same definitions as in the example below
-
 export const relations = defineRelations(
   {
     roles_table,
@@ -403,6 +402,9 @@ export const relations = defineRelations(
 );
 ```
 
+> [!NOTE]
+> `isolation` uses `varchar` to support flexible isolation identifiers, including UUIDs, slugs, and other string-based identifiers.
+
 Then generate and run migrations with `drizzle-kit`.
 
 | Table | Purpose |
@@ -414,8 +416,6 @@ Then generate and run migrations with `drizzle-kit`.
 | `policies_with_permissions` | policy ↔ permission |
 | `users_with_roles` | user ↔ role |
 | `users_with_policies` | user ↔ policy |
-
-All join tables cascade on delete. `isolation_id` must already exist in the column you passed as `isolation_reference_id`, because it is a foreign key.
 
 ### 2. Create the adapter
 
