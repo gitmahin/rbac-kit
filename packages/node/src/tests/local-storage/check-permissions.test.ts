@@ -1,12 +1,12 @@
 import { createRbacStorage } from "@/createRbacStorage";
-import { LocalStorage } from "@/storage";
+import { TinyLocalAdapter } from "@/adapters";
 import { MESSAGE } from "@rbac/constants";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 describe("Checking Permissions Membership", () => {
-  let local: LocalStorage;
+  let local: TinyLocalAdapter;
   beforeEach(() => {
-    local = createRbacStorage(LocalStorage);
+    local = createRbacStorage(TinyLocalAdapter);
     local.addRole("admin");
   });
 
@@ -55,9 +55,9 @@ describe("Checking Permissions Membership", () => {
   });
 
   describe("Check Permissions by Pattern", () => {
-    let local: LocalStorage;
+    let local: TinyLocalAdapter;
     beforeEach(() => {
-      local = createRbacStorage(LocalStorage);
+      local = createRbacStorage(TinyLocalAdapter);
       local.addRole("admin");
       local.addMPermissions("admin", [
         "post:create",

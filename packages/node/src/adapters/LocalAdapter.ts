@@ -26,6 +26,13 @@ export class LocalAdapter {
     return MESSAGE.success;
   }
 
+  deletePolicy(name: string): string {
+    if (!name) return MESSAGE.failed;
+    if (!this.policies.has(name)) return MESSAGE.nochange;
+    this.policies.delete(name);
+    return MESSAGE.success;
+  }
+
   attachPermissions(
     policyName: string,
     permissions: PermissionType[] | string[]
@@ -70,6 +77,13 @@ export class LocalAdapter {
     if (!name) return MESSAGE.failed;
     if (this.roles.has(name)) return MESSAGE.nochange;
     this.roles.set(name, new Set<string>());
+    return MESSAGE.success;
+  }
+
+  deleteRole(name: string): string {
+    if (!name) return MESSAGE.failed;
+    if (!this.roles.has(name)) return MESSAGE.nochange;
+    this.roles.delete(name);
     return MESSAGE.success;
   }
 

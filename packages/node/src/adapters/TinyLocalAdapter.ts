@@ -9,7 +9,7 @@ import type {
 import type { RedisClientType } from "@/type";
 import { wildcardMatch } from "@/utils";
 
-export class LocalStorage implements IStorage {
+export class TinyLocalAdapter implements IStorage {
   protected access: AccessDataType = new Map();
 
   addRole(role: string, options?: AddRoleOptionsType): string {

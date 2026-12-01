@@ -11,7 +11,7 @@
 
 <div align="center">
 
-**Type-safe role-based access control for Node.js, with in-memory and Redis storage.**
+**Type-safe RBAC (Role-Based Access Control) for Node.js with four adapters, from a tiny in-memory store to a Postgres + Redis setup for multi-tenant apps.**
 
 [![npm version](https://img.shields.io/npm/v/@rbac-kit/node?style=for-the-badge&logo=npm&color=cb3837)](https://www.npmjs.com/package/@rbac-kit/node)
 [![npm downloads](https://img.shields.io/npm/dm/@rbac-kit/node?style=for-the-badge&logo=npm&color=blue)](https://www.npmjs.com/package/@rbac-kit/node)

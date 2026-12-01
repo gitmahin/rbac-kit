@@ -1,11 +1,11 @@
 import { createRbacStorage } from "@/createRbacStorage";
-import { LocalStorage } from "@/storage";
+import { TinyLocalAdapter } from "@/adapters";
 import { beforeEach, describe, expect, test } from "vitest";
 
 describe("Get Roles", () => {
-  let local: LocalStorage;
+  let local: TinyLocalAdapter;
   beforeEach(() => {
-    local = createRbacStorage(LocalStorage);
+    local = createRbacStorage(TinyLocalAdapter);
   });
 
   test("it should return all roles as array of string", () => {

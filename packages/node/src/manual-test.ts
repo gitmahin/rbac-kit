@@ -210,6 +210,10 @@ async function createUser(name: string, isolation: string): Promise<string> {
 await storage.attachPoliciesToUser(user_id, [billing_policy_name]);
 await storage.attachRolesToUser(user_id, ["Admin"]);
 
+await storage.deleteRole("Admin");
+await storage.deletePolicy(admin_policy_name);
+await storage.deletePolicy(billing_policy_name);
+
 console.log("my policy: ", await storage.listPolicyPermissions(policy_name));
 console.log(await storage.listPolicyPermissions(billing_policy_name));
 console.log(await storage.listUserRoles(user_id));

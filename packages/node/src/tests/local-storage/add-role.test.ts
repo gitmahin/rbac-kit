@@ -1,12 +1,12 @@
 import { createRbacStorage } from "@/createRbacStorage";
-import { LocalStorage } from "@/storage";
+import { TinyLocalAdapter } from "@/adapters";
 import { MESSAGE } from "@rbac/constants";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 describe("Create Admin role", () => {
-  let local: LocalStorage;
+  let local: TinyLocalAdapter;
   beforeAll(() => {
-    local = createRbacStorage(LocalStorage);
+    local = createRbacStorage(TinyLocalAdapter);
   });
 
   test("it should call properly with role argument", () => {
@@ -42,9 +42,9 @@ describe("Create Admin role", () => {
   });
 
   describe("Create Role With Inheritance", () => {
-    let local: LocalStorage;
+    let local: TinyLocalAdapter;
     beforeEach(() => {
-      local = createRbacStorage(LocalStorage);
+      local = createRbacStorage(TinyLocalAdapter);
       local.addRole("customer");
       local.addMPermissions("customer", ["order:create", "order:delete"]);
     });

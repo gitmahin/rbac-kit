@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach } from "vitest";
 import { PREFIX, redis } from "./utils";
-import { RedisStorage } from "@/storage";
+import { TinyRedisAdapter } from "@/adapters";
 import { createRbacStorage } from "@/createRbacStorage";
 
 const clearTestKeys = async () => {
@@ -24,15 +24,15 @@ afterAll(async () => {
 });
 
 export function createRedisStorageForTest() {
-  let storage: RedisStorage;
+  let storage: TinyRedisAdapter;
 
   beforeEach(async () => {
     await clearTestKeys();
     storage = createRbacStorage(
-      RedisStorage,
+      TinyRedisAdapter,
       redis as any,
       PREFIX
-    ) as RedisStorage;
+    ) as TinyRedisAdapter;
   });
 
   return {

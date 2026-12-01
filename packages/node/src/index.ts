@@ -1,2 +1,2 @@
 export * from "./createRbacStorage";
-export * from "./storage";
+export * from "./adapters";

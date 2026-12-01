@@ -1,6 +1,3 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { relations } from "./database/relations";
-
 export function wildcardMatch(
   str: string,
   pattern: string,

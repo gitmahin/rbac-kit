@@ -1,11 +1,11 @@
 import { createRbacStorage } from "@/createRbacStorage";
-import { LocalStorage } from "@/storage";
+import { TinyLocalAdapter } from "@/adapters";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 
 describe("Check hasRole method", () => {
-  let local: LocalStorage;
+  let local: TinyLocalAdapter;
   beforeAll(() => {
-    local = createRbacStorage(LocalStorage);
+    local = createRbacStorage(TinyLocalAdapter);
   });
 
   test("it should call properly with role argument", () => {

@@ -1,12 +1,12 @@
 import { createRbacStorage } from "@/createRbacStorage";
-import { LocalStorage } from "@/storage";
+import { TinyLocalAdapter } from "@/adapters";
 import { MESSAGE } from "@rbac/constants";
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 describe("Deleting Roles", () => {
-  let local: LocalStorage;
+  let local: TinyLocalAdapter;
   beforeEach(() => {
-    local = createRbacStorage(LocalStorage);
+    local = createRbacStorage(TinyLocalAdapter);
   });
 
   test("it should return success after deleting an existed role", () => {

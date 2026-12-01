@@ -1,13 +1,13 @@
 import { describe, test, expect, beforeEach } from "vitest";
 import { createRbacStorage } from "@/createRbacStorage";
-import { LocalStorage } from "@/storage";
+import { TinyLocalAdapter } from "@/adapters";
 import { MESSAGE } from "@rbac/constants";
 
 describe("extendPermissions", () => {
-  let local: LocalStorage;
+  let local: TinyLocalAdapter;
 
   beforeEach(() => {
-    local = createRbacStorage(LocalStorage);
+    local = createRbacStorage(TinyLocalAdapter);
     local.addMPermissions("viewer", ["post:read", "comment:read"]);
     local.addMPermissions("editor", ["post:write", "post:read"]);
   });

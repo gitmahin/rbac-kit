@@ -7,12 +7,12 @@ import { EMPTY_SET_ITEM, MESSAGE } from "@rbac/constants";
 import type { RedisClientType } from "../type";
 import { wildcardMatch } from "@/utils";
 
-export class RedisStorage implements IStorage {
+export class TinyRedisAdapter implements IStorage {
   static redis: RedisClientType;
   uid: string = "";
 
   constructor(redis: RedisClientType, uid: string) {
-    RedisStorage.redis = redis;
+    TinyRedisAdapter.redis = redis;
     this.uid = `${uid}:`;
   }
 
@@ -22,7 +22,7 @@ export class RedisStorage implements IStorage {
     const pattern = options?.pattern;
 
     if (roles) {
-      const multi = RedisStorage.redis.multi();
+      const multi = TinyRedisAdapter.redis.multi();
       for (const role of roles) {
         multi.sMembers(this.uid + role);
       }
@@ -51,21 +51,24 @@ export class RedisStorage implements IStorage {
       if (!unique_permissions.size) return MESSAGE.nochange;
       return await this.addMPermissions(role, [...unique_permissions]);
     }
-    const res = await RedisStorage.redis.sAdd(this.uid + role, EMPTY_SET_ITEM);
+    const res = await TinyRedisAdapter.redis.sAdd(
+      this.uid + role,
+      EMPTY_SET_ITEM
+    );
     if (res == 1) return MESSAGE.success;
     else return MESSAGE.nochange;
   }
 
   async addPermission(role: string, permission: string): Promise<string> {
     if (!role || !permission) return MESSAGE.failed;
-    const res = await RedisStorage.redis.sAdd(this.uid + role, permission);
+    const res = await TinyRedisAdapter.redis.sAdd(this.uid + role, permission);
     if (res == 1) return MESSAGE.success;
     else return MESSAGE.nochange;
   }
 
   async addMPermissions(role: string, permissions: string[]): Promise<string> {
     if (!role || !permissions.length) return MESSAGE.failed;
-    const res = await RedisStorage.redis.sAdd(this.uid + role, permissions);
+    const res = await TinyRedisAdapter.redis.sAdd(this.uid + role, permissions);
     if (Number(res) >= 1) return MESSAGE.success;
     else return MESSAGE.nochange;
   }
@@ -82,7 +85,7 @@ export class RedisStorage implements IStorage {
     enableCaseInsensitive?: boolean;
   }): Promise<string> {
     if (!extend_from.length || !extend_to.length) return MESSAGE.failed;
-    const multi_for_permissions = RedisStorage.redis.multi();
+    const multi_for_permissions = TinyRedisAdapter.redis.multi();
     for (const role of extend_from) {
       multi_for_permissions.sMembers(this.uid + role);
     }
@@ -102,7 +105,7 @@ export class RedisStorage implements IStorage {
       }
     }
     if (!unique_permissions.size) return MESSAGE.nochange;
-    const multi_for_extend_to = RedisStorage.redis.multi();
+    const multi_for_extend_to = TinyRedisAdapter.redis.multi();
     for (const role of extend_to) {
       if (!role) continue;
       multi_for_extend_to.sAdd(this.uid + role, [
@@ -117,13 +120,13 @@ export class RedisStorage implements IStorage {
   async getPermissions(role: string): Promise<string[]> {
     if (!role) return [];
     // @ts-ignore
-    return (await RedisStorage.redis.sMembers(this.uid + role)) ?? [];
+    return (await TinyRedisAdapter.redis.sMembers(this.uid + role)) ?? [];
   }
 
   async hasPermission(role: string, permission: string): Promise<boolean> {
     return (
       Number(
-        await RedisStorage.redis.sIsMember(this.uid + role, permission)
+        await TinyRedisAdapter.redis.sIsMember(this.uid + role, permission)
       ) === 1
     );
   }
@@ -138,7 +141,7 @@ export class RedisStorage implements IStorage {
       if (get_matched) return [];
       return false;
     }
-    const permissions = await RedisStorage.redis.sMembers(this.uid + role);
+    const permissions = await TinyRedisAdapter.redis.sMembers(this.uid + role);
     const matched_permissions = new Set<string>();
     for (const permission of permissions) {
       const str_permission = String(permission);
@@ -169,7 +172,7 @@ export class RedisStorage implements IStorage {
   ): Promise<boolean> {
     if (!role || !permissions.length) return false;
     let is_has: boolean | null = null;
-    const data = await RedisStorage.redis.smIsMember(
+    const data = await TinyRedisAdapter.redis.smIsMember(
       this.uid + role,
       permissions
     );
@@ -186,7 +189,7 @@ export class RedisStorage implements IStorage {
   }
 
   async hasRole(role: string): Promise<boolean> {
-    return Number(await RedisStorage.redis.exists(this.uid + role)) === 1;
+    return Number(await TinyRedisAdapter.redis.exists(this.uid + role)) === 1;
   }
 
   async getHasPermissions(
@@ -196,7 +199,7 @@ export class RedisStorage implements IStorage {
   ): Promise<string[] | number[]> {
     if (!role || !permissions.length) return [];
     const arr_str: string[] = [];
-    const data = await RedisStorage.redis.smIsMember(
+    const data = await TinyRedisAdapter.redis.smIsMember(
       this.uid + role,
       permissions
     );
@@ -219,13 +222,13 @@ export class RedisStorage implements IStorage {
     permissions: string[]
   ): Promise<string> {
     if (!role || !permissions.length) return MESSAGE.failed;
-    const res = await RedisStorage.redis.sRem(this.uid + role, permissions);
+    const res = await TinyRedisAdapter.redis.sRem(this.uid + role, permissions);
     if (Number(res) >= 1) return MESSAGE.success;
     else return MESSAGE.nochange;
   }
 
   async deleteRole(role: string): Promise<string> {
-    const res = await RedisStorage.redis.del(this.uid + role);
+    const res = await TinyRedisAdapter.redis.del(this.uid + role);
     if (res == 1) return MESSAGE.success;
     else return MESSAGE.nochange;
   }
@@ -235,7 +238,7 @@ export class RedisStorage implements IStorage {
     let cursor = "0";
 
     do {
-      const res = await RedisStorage.redis.scan(cursor, {
+      const res = await TinyRedisAdapter.redis.scan(cursor, {
         MATCH: `${this.uid}*`,
         COUNT: 100,
       });

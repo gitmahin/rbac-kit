@@ -1,13 +1,13 @@
 import { createRbacStorage } from "@/createRbacStorage";
-import { LocalStorage } from "@/storage";
+import { TinyLocalAdapter } from "@/adapters";
 import { MESSAGE } from "@rbac/constants";
 import { beforeEach, describe, expect, test } from "vitest";
 import { mockRedis } from "../utils";
 
 describe("Loading Permissions From Redis", () => {
-  let local: LocalStorage;
+  let local: TinyLocalAdapter;
   beforeEach(() => {
-    local = createRbacStorage(LocalStorage);
+    local = createRbacStorage(TinyLocalAdapter);
   });
 
   test("loads roles and permissions, stripping the prefix", async () => {
