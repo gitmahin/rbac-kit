@@ -299,7 +299,7 @@ import { getTablesAndRelations } from "@rbac-kit/node";
 export const users_table = pgTable("users_table", {
   id: t.uuid().unique().primaryKey().notNull().$defaultFn(uuidv4),
   name: t.varchar({ length: 200 }),
-  isolation: t.varchar({ length: 100 }).unique(),
+  isolation: t.varchar({ length: 100 }).unique(), // it can be another table
 });
 
 export const tables = getTablesAndRelations({
@@ -330,6 +330,7 @@ export {
 };
 
 // Register these tables in your Drizzle relations (`defineRelations`), using the same definitions as in the example below
+
 export const relations = defineRelations(
   {
     roles_table,
@@ -349,14 +350,14 @@ export const relations = defineRelations(
     policies_table: {
       permissions: r.many.policiesWithPermissions(),
       roles: r.many.rolesWithPolicies(),
-      user: r.many.usersWithPolicies(),
+      users: r.many.usersWithPolicies(),
     },
     permissions_table: {
       policies: r.many.policiesWithPermissions(),
     },
     roles_table: {
       policies: r.many.rolesWithPolicies(),
-      user: r.many.usersWithRoles(),
+      users: r.many.usersWithRoles(),
     },
     policiesWithPermissions: {
       policy: r.one.policies_table({
