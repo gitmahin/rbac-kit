@@ -1,6 +1,11 @@
-export const createRbacStorage = <T, A extends unknown[]>(
-  storage: new (...args: A) => T,
-  ...args: A
-): T => {
-  return new storage(...args);
+export const createRbacStorage = <
+  TStorage extends abstract new (...args: any[]) => any,
+>(
+  storage: TStorage,
+  ...args: ConstructorParameters<TStorage>
+): InstanceType<TStorage> => {
+  const Ctor = storage as unknown as new (
+    ...args: ConstructorParameters<TStorage>
+  ) => InstanceType<TStorage>;
+  return new Ctor(...args);
 };

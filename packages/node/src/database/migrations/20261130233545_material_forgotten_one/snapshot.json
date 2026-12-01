@@ -3,17 +3,11 @@
   "version": "10",
   "dialect": "postgres",
   "id": "f572b67b-dbcb-40ae-ad34-21a15529abf4",
-  "prevIds": [
-    "00000000-0000-0000-0000-000000000000"
-  ],
+  "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "permissions_table"
-      ],
+      "statementTarget": ["table", "public", "permissions_table"],
       "writes": [
         "s|tbl|public.permissions_table",
         "n|tbl|public.permissions_table",
@@ -23,17 +17,11 @@
         "n|rel|public.permissions_table_pkey",
         "n|rel|public.permissions_table_id_key"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "policies_with_permissions"
-      ],
+      "statementTarget": ["table", "public", "policies_with_permissions"],
       "writes": [
         "s|tbl|public.policies_with_permissions",
         "n|tbl|public.policies_with_permissions",
@@ -42,17 +30,11 @@
         "n|type|public.policies_with_permissions",
         "n|rel|public.policies_with_permissions_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "policies_table"
-      ],
+      "statementTarget": ["table", "public", "policies_table"],
       "writes": [
         "s|tbl|public.policies_table",
         "n|tbl|public.policies_table",
@@ -62,17 +44,11 @@
         "n|rel|public.policies_table_pkey",
         "n|rel|public.policies_table_id_key"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "roles_with_policies"
-      ],
+      "statementTarget": ["table", "public", "roles_with_policies"],
       "writes": [
         "s|tbl|public.roles_with_policies",
         "n|tbl|public.roles_with_policies",
@@ -81,17 +57,11 @@
         "n|type|public.roles_with_policies",
         "n|rel|public.roles_with_policies_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "roles_table"
-      ],
+      "statementTarget": ["table", "public", "roles_table"],
       "writes": [
         "s|tbl|public.roles_table",
         "n|tbl|public.roles_table",
@@ -101,17 +71,11 @@
         "n|rel|public.roles_table_pkey",
         "n|rel|public.roles_table_id_key"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "users_with_policies"
-      ],
+      "statementTarget": ["table", "public", "users_with_policies"],
       "writes": [
         "s|tbl|public.users_with_policies",
         "n|tbl|public.users_with_policies",
@@ -120,17 +84,11 @@
         "n|type|public.users_with_policies",
         "n|rel|public.users_with_policies_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "users_with_roles"
-      ],
+      "statementTarget": ["table", "public", "users_with_roles"],
       "writes": [
         "s|tbl|public.users_with_roles",
         "n|tbl|public.users_with_roles",
@@ -139,17 +97,11 @@
         "n|type|public.users_with_roles",
         "n|rel|public.users_with_roles_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "users_table"
-      ],
+      "statementTarget": ["table", "public", "users_table"],
       "writes": [
         "s|tbl|public.users_table",
         "n|tbl|public.users_table",
@@ -160,9 +112,7 @@
         "n|rel|public.users_table_id_key",
         "n|rel|public.users_table_isolation_key"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -229,11 +179,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "policies_with_permissions"
-      ],
+      "statementTarget": ["table", "public", "policies_with_permissions"],
       "writes": [
         "s|fk|public.policies_with_permissions.policies_with_permissions_policy_id_policies_table_id_fkey",
         "n|fk|public.policies_with_permissions.policies_with_permissions_policy_id_policies_table_id_fkey",
@@ -252,11 +198,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "policies_with_permissions"
-      ],
+      "statementTarget": ["table", "public", "policies_with_permissions"],
       "writes": [
         "s|fk|public.policies_with_permissions.policies_with_permissions_VouBkwrQ4jZM_fkey",
         "n|fk|public.policies_with_permissions.policies_with_permissions_VouBkwrQ4jZM_fkey",
@@ -275,11 +217,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "policies_table"
-      ],
+      "statementTarget": ["table", "public", "policies_table"],
       "writes": [
         "s|fk|public.policies_table.policies_table_isolation_id_users_table_isolation_fkey",
         "n|fk|public.policies_table.policies_table_isolation_id_users_table_isolation_fkey",
@@ -298,11 +236,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "roles_with_policies"
-      ],
+      "statementTarget": ["table", "public", "roles_with_policies"],
       "writes": [
         "s|fk|public.roles_with_policies.roles_with_policies_role_id_roles_table_id_fkey",
         "n|fk|public.roles_with_policies.roles_with_policies_role_id_roles_table_id_fkey",
@@ -321,11 +255,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "roles_with_policies"
-      ],
+      "statementTarget": ["table", "public", "roles_with_policies"],
       "writes": [
         "s|fk|public.roles_with_policies.roles_with_policies_policy_id_policies_table_id_fkey",
         "n|fk|public.roles_with_policies.roles_with_policies_policy_id_policies_table_id_fkey",
@@ -344,11 +274,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "roles_table"
-      ],
+      "statementTarget": ["table", "public", "roles_table"],
       "writes": [
         "s|fk|public.roles_table.roles_table_isolation_id_users_table_isolation_fkey",
         "n|fk|public.roles_table.roles_table_isolation_id_users_table_isolation_fkey",
@@ -367,11 +293,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "users_with_policies"
-      ],
+      "statementTarget": ["table", "public", "users_with_policies"],
       "writes": [
         "s|fk|public.users_with_policies.users_with_policies_user_id_users_table_id_fkey",
         "n|fk|public.users_with_policies.users_with_policies_user_id_users_table_id_fkey",
@@ -390,11 +312,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "users_with_policies"
-      ],
+      "statementTarget": ["table", "public", "users_with_policies"],
       "writes": [
         "s|fk|public.users_with_policies.users_with_policies_policy_id_policies_table_id_fkey",
         "n|fk|public.users_with_policies.users_with_policies_policy_id_policies_table_id_fkey",
@@ -413,11 +331,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "users_with_roles"
-      ],
+      "statementTarget": ["table", "public", "users_with_roles"],
       "writes": [
         "s|fk|public.users_with_roles.users_with_roles_user_id_users_table_id_fkey",
         "n|fk|public.users_with_roles.users_with_roles_user_id_users_table_id_fkey",
@@ -436,11 +350,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "users_with_roles"
-      ],
+      "statementTarget": ["table", "public", "users_with_roles"],
       "writes": [
         "s|fk|public.users_with_roles.users_with_roles_role_id_roles_table_id_fkey",
         "n|fk|public.users_with_roles.users_with_roles_role_id_roles_table_id_fkey",
@@ -931,14 +841,10 @@
       "table": "policies_with_permissions",
       "name": "policies_with_permissions_policy_id_policies_table_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "policy_id"
-      ],
+      "columns": ["policy_id"],
       "schemaTo": "public",
       "tableTo": "policies_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -948,14 +854,10 @@
       "table": "policies_with_permissions",
       "name": "policies_with_permissions_VouBkwrQ4jZM_fkey",
       "nameExplicit": false,
-      "columns": [
-        "permission_id"
-      ],
+      "columns": ["permission_id"],
       "schemaTo": "public",
       "tableTo": "permissions_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -965,14 +867,10 @@
       "table": "policies_table",
       "name": "policies_table_isolation_id_users_table_isolation_fkey",
       "nameExplicit": false,
-      "columns": [
-        "isolation_id"
-      ],
+      "columns": ["isolation_id"],
       "schemaTo": "public",
       "tableTo": "users_table",
-      "columnsTo": [
-        "isolation"
-      ],
+      "columnsTo": ["isolation"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -982,14 +880,10 @@
       "table": "roles_with_policies",
       "name": "roles_with_policies_role_id_roles_table_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "role_id"
-      ],
+      "columns": ["role_id"],
       "schemaTo": "public",
       "tableTo": "roles_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -999,14 +893,10 @@
       "table": "roles_with_policies",
       "name": "roles_with_policies_policy_id_policies_table_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "policy_id"
-      ],
+      "columns": ["policy_id"],
       "schemaTo": "public",
       "tableTo": "policies_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -1016,14 +906,10 @@
       "table": "roles_table",
       "name": "roles_table_isolation_id_users_table_isolation_fkey",
       "nameExplicit": false,
-      "columns": [
-        "isolation_id"
-      ],
+      "columns": ["isolation_id"],
       "schemaTo": "public",
       "tableTo": "users_table",
-      "columnsTo": [
-        "isolation"
-      ],
+      "columnsTo": ["isolation"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -1033,14 +919,10 @@
       "table": "users_with_policies",
       "name": "users_with_policies_user_id_users_table_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "users_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -1050,14 +932,10 @@
       "table": "users_with_policies",
       "name": "users_with_policies_policy_id_policies_table_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "policy_id"
-      ],
+      "columns": ["policy_id"],
       "schemaTo": "public",
       "tableTo": "policies_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -1067,14 +945,10 @@
       "table": "users_with_roles",
       "name": "users_with_roles_user_id_users_table_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "schemaTo": "public",
       "tableTo": "users_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -1084,14 +958,10 @@
       "table": "users_with_roles",
       "name": "users_with_roles_role_id_roles_table_id_fkey",
       "nameExplicit": false,
-      "columns": [
-        "role_id"
-      ],
+      "columns": ["role_id"],
       "schemaTo": "public",
       "tableTo": "roles_table",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "entityType": "fks"
@@ -1100,10 +970,7 @@
       "schema": "public",
       "table": "policies_with_permissions",
       "name": "policies_with_permissions_pkey",
-      "columns": [
-        "policy_id",
-        "permission_id"
-      ],
+      "columns": ["policy_id", "permission_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1111,10 +978,7 @@
       "schema": "public",
       "table": "roles_with_policies",
       "name": "roles_with_policies_pkey",
-      "columns": [
-        "role_id",
-        "policy_id"
-      ],
+      "columns": ["role_id", "policy_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1122,10 +986,7 @@
       "schema": "public",
       "table": "users_with_policies",
       "name": "users_with_policies_pkey",
-      "columns": [
-        "user_id",
-        "policy_id"
-      ],
+      "columns": ["user_id", "policy_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1133,10 +994,7 @@
       "schema": "public",
       "table": "users_with_roles",
       "name": "users_with_roles_pkey",
-      "columns": [
-        "user_id",
-        "role_id"
-      ],
+      "columns": ["user_id", "role_id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1144,9 +1002,7 @@
       "schema": "public",
       "table": "permissions_table",
       "name": "permissions_table_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1154,9 +1010,7 @@
       "schema": "public",
       "table": "policies_table",
       "name": "policies_table_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1164,9 +1018,7 @@
       "schema": "public",
       "table": "roles_table",
       "name": "roles_table_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1174,9 +1026,7 @@
       "schema": "public",
       "table": "users_table",
       "name": "users_table_pkey",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
@@ -1185,9 +1035,7 @@
       "table": "permissions_table",
       "name": "permissions_table_id_key",
       "nameExplicit": false,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1196,9 +1044,7 @@
       "table": "policies_table",
       "name": "policies_table_id_key",
       "nameExplicit": false,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1207,9 +1053,7 @@
       "table": "roles_table",
       "name": "roles_table_id_key",
       "nameExplicit": false,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1218,9 +1062,7 @@
       "table": "users_table",
       "name": "users_table_id_key",
       "nameExplicit": false,
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     },
@@ -1229,9 +1071,7 @@
       "table": "users_table",
       "name": "users_table_isolation_key",
       "nameExplicit": false,
-      "columns": [
-        "isolation"
-      ],
+      "columns": ["isolation"],
       "nullsNotDistinct": false,
       "entityType": "uniques"
     }

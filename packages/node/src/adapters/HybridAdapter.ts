@@ -5,6 +5,7 @@ import { wildcardMatch } from "@/utils";
 import { MESSAGE } from "@rbac/constants";
 import type { PermissionType } from "./type";
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
+import type { RedisClientType } from "@/type";
 
 const timestamps = {
   udpated_at: t.timestamp({ withTimezone: true }).$onUpdateFn(() => new Date()),
@@ -160,20 +161,54 @@ export function getTablesAndRelations({
   return tables;
 }
 
+type CacheExpireOptionsType = {
+  seconds?: number;
+  mode?: Parameters<RedisClientType["expire"]>[2];
+  disable_cache?: boolean;
+};
+
+type HybridAdapterOptionsType = {
+  cache?: {
+    all_permissions?: CacheExpireOptionsType;
+    permissions_by_pattern?: CacheExpireOptionsType;
+  };
+  on_data_change?: {
+    clear_cache?: boolean;
+  };
+};
+
+type HybridAdapterConfig = {
+  isolation_id: string;
+  dbClient: unknown;
+  tables: ReturnType<typeof getTablesAndRelations>;
+  redis: RedisClientType;
+  redis_key: string;
+  options?: HybridAdapterOptionsType;
+};
+
 export class HybridAdapter {
+  static redis: RedisClientType;
+  private readonly redis_key: string;
   private effective?: Set<string>;
   private tables?: ReturnType<typeof getTablesAndRelations>;
-  private isolation_id: string;
-  private db: unknown;
+  private readonly isolation_id: string;
+  private readonly db: unknown;
+  private options: HybridAdapterOptionsType | null = null;
 
-  constructor(
-    isolation_id: string,
-    dbClient: unknown,
-    tables: ReturnType<typeof getTablesAndRelations>
-  ) {
+  constructor({
+    isolation_id,
+    dbClient,
+    tables,
+    redis,
+    redis_key,
+    options,
+  }: HybridAdapterConfig) {
     this.isolation_id = isolation_id;
     this.db = dbClient;
     this.tables = tables;
+    HybridAdapter.redis = redis;
+    this.redis_key = `${redis_key}:${isolation_id}:`;
+    this.options = options ?? null;
   }
 
   async createPolicy({
@@ -203,7 +238,9 @@ export class HybridAdapter {
           isolation_id: this.isolation_id,
         });
       });
-
+      if (!this.options?.on_data_change?.clear_cache) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch (error) {
       return MESSAGE.failed;
@@ -274,6 +311,9 @@ export class HybridAdapter {
           )
           .onConflictDoNothing();
       });
+      if (this.options?.on_data_change?.clear_cache !== false) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch (error) {
       return MESSAGE.failed;
@@ -335,7 +375,9 @@ export class HybridAdapter {
           )
         );
       });
-
+      if (this.options?.on_data_change?.clear_cache !== false) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch {
       return MESSAGE.failed;
@@ -347,7 +389,9 @@ export class HybridAdapter {
 
     const tables = this.tables!;
 
-    const [policy] = await this.db.select({ id: tables.policies_table.id })
+    // @ts-ignore
+    const [policy] = await this.db
+      .select({ id: tables.policies_table.id })
       .from(tables.policies_table)
       .where(
         and(
@@ -358,7 +402,7 @@ export class HybridAdapter {
       .limit(1);
 
     if (!policy) return [];
-
+    // @ts-ignore
     const permissions = await this.db
       .select({
         resource: tables.permissions_table.resource,
@@ -373,7 +417,7 @@ export class HybridAdapter {
         )
       )
       .where(eq(tables.policiesWithPermissions.policy_id, policy.id));
-
+    // @ts-ignore
     return permissions.map(({ resource, action }) => `${resource}:${action}`);
   }
 
@@ -405,7 +449,9 @@ export class HybridAdapter {
           name,
         });
       });
-
+      if (this.options?.on_data_change?.clear_cache !== false) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch {
       return MESSAGE.failed;
@@ -466,7 +512,9 @@ export class HybridAdapter {
           )
           .onConflictDoNothing();
       });
-
+      if (this.options?.on_data_change?.clear_cache !== false) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch {
       return MESSAGE.failed;
@@ -527,7 +575,9 @@ export class HybridAdapter {
           )
         );
       });
-
+      if (this.options?.on_data_change?.clear_cache !== false) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch {
       return MESSAGE.failed;
@@ -538,7 +588,7 @@ export class HybridAdapter {
     if (!roleName) return [];
 
     const tables = this.tables!;
-
+    // @ts-ignore
     const [role] = await this.db
       .select({ id: tables.roles_table.id })
       .from(tables.roles_table)
@@ -551,7 +601,7 @@ export class HybridAdapter {
       .limit(1);
 
     if (!role) return [];
-
+    // @ts-ignore
     const policies = await this.db
       .select({ name: tables.policies_table.name })
       .from(tables.rolesWithPolicies)
@@ -560,7 +610,7 @@ export class HybridAdapter {
         eq(tables.rolesWithPolicies.policy_id, tables.policies_table.id)
       )
       .where(eq(tables.rolesWithPolicies.role_id, role.id));
-
+    // @ts-ignore
     return policies.map(({ name }) => name);
   }
 
@@ -601,7 +651,9 @@ export class HybridAdapter {
           )
           .onConflictDoNothing();
       });
-
+      if (this.options?.on_data_change?.clear_cache !== false) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch {
       return MESSAGE.failed;
@@ -648,7 +700,9 @@ export class HybridAdapter {
           )
           .onConflictDoNothing();
       });
-
+      if (this.options?.on_data_change?.clear_cache !== false) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch {
       return MESSAGE.failed;
@@ -664,7 +718,7 @@ export class HybridAdapter {
       const roleNames = [...new Set(roles.filter(Boolean))];
 
       if (!roleNames.length) return MESSAGE.success;
-
+      // @ts-ignore
       const existingRoles = await this.db
         .select({ id: tables.roles_table.id })
         .from(tables.roles_table)
@@ -687,7 +741,9 @@ export class HybridAdapter {
           )
         )
       );
-
+      if (this.options?.on_data_change?.clear_cache !== false) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch {
       return MESSAGE.failed;
@@ -706,7 +762,7 @@ export class HybridAdapter {
       const policyNames = [...new Set(policies.filter(Boolean))];
 
       if (!policyNames.length) return MESSAGE.success;
-
+      // @ts-ignore
       const existingPolicies = await this.db
         .select({ id: tables.policies_table.id })
         .from(tables.policies_table)
@@ -724,11 +780,14 @@ export class HybridAdapter {
           eq(tables.usersWithPolicies.user_id, user_id),
           inArray(
             tables.usersWithPolicies.policy_id,
+            // @ts-ignore
             existingPolicies.map((policy) => policy.id)
           )
         )
       );
-
+      if (this.options?.on_data_change?.clear_cache !== false) {
+        await this.clearAllCache();
+      }
       return MESSAGE.success;
     } catch {
       return MESSAGE.failed;
@@ -739,7 +798,7 @@ export class HybridAdapter {
     if (!user_id) return [];
 
     const tables = this.tables!;
-
+    // @ts-ignore
     const policies = await this.db
       .select({ name: tables.policies_table.name })
       .from(tables.usersWithPolicies)
@@ -753,7 +812,7 @@ export class HybridAdapter {
           eq(tables.policies_table.isolation_id, this.isolation_id)
         )
       );
-
+    // @ts-ignore
     return policies.map(({ name }) => name);
   }
 
@@ -761,7 +820,7 @@ export class HybridAdapter {
     if (!user_id) return [];
 
     const tables = this.tables!;
-
+    // @ts-ignore
     const roles = await this.db
       .select({ name: tables.roles_table.name })
       .from(tables.usersWithRoles)
@@ -775,15 +834,28 @@ export class HybridAdapter {
           eq(tables.roles_table.isolation_id, this.isolation_id)
         )
       );
-
+    // @ts-ignore
     return roles.map(({ name }) => name);
   }
 
   private async getAllPermissions(user_id: string): Promise<Set<string>> {
     if (this.effective) return this.effective;
+    const user_provided_cache_options = this.options?.cache?.all_permissions;
 
+    if (!user_provided_cache_options?.disable_cache) {
+      const cached_permissions = (await HybridAdapter.redis.sMembers(
+        this.redis_key + user_id
+      )) as unknown as string[];
+
+      if (cached_permissions.length) {
+        console.log("CACHE HIT");
+        return (this.effective = new Set<string>(cached_permissions));
+      }
+    }
+
+    console.log("CACHE MISSED");
     const tables = this.tables!;
-
+    // @ts-ignore
     const permissions = await this.db
       .selectDistinct({
         resource: tables.permissions_table.resource,
@@ -829,9 +901,26 @@ export class HybridAdapter {
         )
       );
 
-    return (this.effective = new Set(
+    const unique_permissions = new Set<string>(
+      // @ts-ignore
       permissions.map(({ resource, action }) => `${resource}:${action}`)
-    ));
+    );
+
+    if (!user_provided_cache_options?.disable_cache) {
+      const multi = HybridAdapter.redis.multi();
+
+      multi
+        .sAdd(this.redis_key + user_id, [...unique_permissions])
+        .expire(
+          this.redis_key + user_id,
+          user_provided_cache_options?.seconds ?? 30,
+          user_provided_cache_options?.mode ?? "NX"
+        );
+
+      await multi.exec();
+    }
+
+    return (this.effective = unique_permissions);
   }
 
   async hasPermission(
@@ -900,6 +989,19 @@ export class HybridAdapter {
     }
   ): Promise<string[]> {
     if (!user_id || !pattern) return [];
+    const cache_key = this.redis_key + user_id + `:${pattern}`;
+    const user_provided_cache_options =
+      this.options?.cache?.permissions_by_pattern;
+
+    if (!user_provided_cache_options?.disable_cache) {
+      const cached_permissions = (await HybridAdapter.redis.sMembers(
+        cache_key
+      )) as unknown as string[];
+      if (cached_permissions.length) {
+        console.log("CACHED HIT IN PATTERN");
+        return cached_permissions;
+      }
+    }
 
     const matched_permissions: string[] = [];
     const unique_permissions = await this.getAllPermissions(user_id);
@@ -916,6 +1018,18 @@ export class HybridAdapter {
       }
     }
 
+    if (!user_provided_cache_options?.disable_cache) {
+      const multi = HybridAdapter.redis.multi();
+      multi
+        .sAdd(cache_key, matched_permissions)
+        .expire(
+          cache_key,
+          user_provided_cache_options?.seconds ?? 30,
+          user_provided_cache_options?.mode ?? "NX"
+        );
+      await multi.exec();
+    }
+    console.log("CACHED MISSED PATTERN");
     return matched_permissions;
   }
 
@@ -940,5 +1054,22 @@ export class HybridAdapter {
     }
 
     return matched_permissions;
+  }
+
+  async clearAllCache() {
+    const pattern = this.redis_key + "*";
+    let cursor = "0";
+
+    do {
+      const result = await HybridAdapter.redis.scan(cursor, {
+        MATCH: pattern,
+        COUNT: 100,
+      });
+      cursor = String(result.cursor);
+
+      if (result.keys.length > 0) {
+        await HybridAdapter.redis.unlink(result.keys);
+      }
+    } while (cursor !== "0");
   }
 }

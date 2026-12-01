@@ -1,14 +1,7 @@
 import { createClient } from "redis";
-import { storage, users_table } from "./database/relations";
+import { db, storage, users_table } from "./database/relations";
 
-const client = createClient({
-  url: "redis://localhost:6379",
-  username: "default",
-  password: "default",
-});
-await client.connect();
-
-const user_id = "f3152a78-1605-4f6c-9f04-36e59ce39b06"
+const user_id = "f3152a78-1605-4f6c-9f04-36e59ce39b06";
 
 // await storage.addRole("user");
 // await storage.addMPermissions("user", [
@@ -173,12 +166,10 @@ const policy_name = "MyPolicy";
 const billing_policy_name = "Billing";
 const admin_policy_name = "Admin";
 
-await storage.createPolicy(
-  {
-    name: policy_name,
-    desc: "Something like"
-  }
-);
+await storage.createPolicy({
+  name: policy_name,
+  desc: "Something like",
+});
 await storage.attachPermissions(policy_name, [
   { resource: "product", action: "create" },
   { resource: "product", action: "update" },
@@ -186,16 +177,16 @@ await storage.attachPermissions(policy_name, [
 ]);
 // console.log(storage.listPolicyPermissions(policy_name));
 
-await storage.createPolicy( {
-    name: billing_policy_name,
-    desc: "Something like"
-  });
+await storage.createPolicy({
+  name: billing_policy_name,
+  desc: "Something like",
+});
 await storage.attachPermissions(billing_policy_name, billingPermissions);
 
-await storage.createPolicy( {
-    name: admin_policy_name,
-    desc: "Something like"
-  });
+await storage.createPolicy({
+  name: admin_policy_name,
+  desc: "Something like",
+});
 await storage.attachPermissions(admin_policy_name, bigPermissions);
 
 await storage.createRole("Admin");
@@ -216,8 +207,6 @@ async function createUser(name: string, isolation: string): Promise<string> {
   return user!.id;
 }
 
-
-
 await storage.attachPoliciesToUser(user_id, [billing_policy_name]);
 await storage.attachRolesToUser(user_id, ["Admin"]);
 
@@ -228,7 +217,7 @@ console.log(await storage.listUserPolicies(user_id));
 console.log(await storage.listUserPermissionsByPattern(user_id, "*:create"));
 console.log(await storage.listUserPermissionsByPattern(user_id, "*:update"));
 console.log(
- await  storage.getHasPermissions(user_id, [
+  await storage.getHasPermissions(user_id, [
     {
       resource: "webhook",
       action: "delete",

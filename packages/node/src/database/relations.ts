@@ -1,11 +1,11 @@
 import { getTablesAndRelations, HybridAdapter } from "@/adapters";
 import { createRbacStorage } from "@/createRbacStorage";
 
-
 import { defineRelations } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable } from "drizzle-orm/pg-core";
 import * as t from "drizzle-orm/pg-core";
+import { createClient } from "redis";
 import { v4 as uuidv4 } from "uuid";
 
 export const users_table = pgTable("users_table", {
@@ -18,7 +18,6 @@ const tables = getTablesAndRelations({
   user_reference_id: users_table.id,
   isolation_reference_id: users_table.isolation,
 });
-
 
 const {
   roles_table,
@@ -111,15 +110,39 @@ export const relations = defineRelations(
   })
 );
 
+export const db = drizzle(
+  "postgresql://postgres:postgres@localhost:5432/postgres",
+  {
+    relations: relations,
+  }
+);
 
-
-export const db = drizzle("postgresql://postgres:postgres@localhost:5432/postgres", {
-  relations: relations,
+const client = createClient({
+  url: "redis://localhost:6379",
+  username: "default",
+  password: "default",
 });
+await client.connect();
 
-
-export const storage = createRbacStorage(HybridAdapter, "MyCompany", db, tables);
-
-
-
-
+export const storage = createRbacStorage(HybridAdapter, {
+  isolation_id: "MyCompany",
+  dbClient: db,
+  tables,
+  redis: client,
+  redis_key: "rbachybrid",
+  options: {
+    cache: {
+      permissions_by_pattern: {
+        disable_cache: false,
+        seconds: 20,
+      },
+      all_permissions: {
+        disable_cache: false,
+        seconds: 20,
+      },
+    },
+    on_data_change: {
+      clear_cache: false,
+    },
+  },
+});
