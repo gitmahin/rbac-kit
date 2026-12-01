@@ -1,7 +1,5 @@
 import { createClient } from "redis";
-import { createRbacStorage } from "./createRbacStorage";
-import { LocalStorage, RedisStorage } from "./storage";
-import { LocalAdapter } from "./adapters";
+import { storage, users_table } from "./database/relations";
 
 const client = createClient({
   url: "redis://localhost:6379",
@@ -10,7 +8,8 @@ const client = createClient({
 });
 await client.connect();
 
-const storage = createRbacStorage(LocalAdapter);
+const user_id = "f3152a78-1605-4f6c-9f04-36e59ce39b06"
+
 // await storage.addRole("user");
 // await storage.addMPermissions("user", [
 //   "post:create",
@@ -174,37 +173,62 @@ const policy_name = "MyPolicy";
 const billing_policy_name = "Billing";
 const admin_policy_name = "Admin";
 
-storage.createPolicy(policy_name);
-storage.attachPermissions(policy_name, [
+await storage.createPolicy(
+  {
+    name: policy_name,
+    desc: "Something like"
+  }
+);
+await storage.attachPermissions(policy_name, [
   { resource: "product", action: "create" },
   { resource: "product", action: "update" },
   { resource: "product", action: "delete" },
 ]);
 // console.log(storage.listPolicyPermissions(policy_name));
 
-storage.createPolicy(billing_policy_name);
-storage.attachPermissions(billing_policy_name, billingPermissions);
+await storage.createPolicy( {
+    name: billing_policy_name,
+    desc: "Something like"
+  });
+await storage.attachPermissions(billing_policy_name, billingPermissions);
 
-storage.createPolicy(admin_policy_name);
-storage.attachPermissions(admin_policy_name, bigPermissions);
+await storage.createPolicy( {
+    name: admin_policy_name,
+    desc: "Something like"
+  });
+await storage.attachPermissions(admin_policy_name, bigPermissions);
 
-storage.createRole("Admin");
-storage.attachRolePolicies("Admin", [policy_name]);
+await storage.createRole("Admin");
+await storage.attachPoliciesToRole("Admin", [policy_name]);
 
 // console.log(storage.listPolicyPermissions(policy_name))
 // console.log(storage.listRolePolicies("Admin"))
 
-storage.attachPoliciesToUser([billing_policy_name]);
-storage.attachRolesToUser(["Admin"]);
+async function createUser(name: string, isolation: string): Promise<string> {
+  const [user] = await db
+    .insert(users_table)
+    .values({
+      name,
+      isolation,
+    })
+    .returning({ id: users_table.id });
 
-console.log("my policy: ", storage.listPolicyPermissions(policy_name));
-console.log(storage.listPolicyPermissions(billing_policy_name));
-console.log(storage.listUserRoles());
-console.log(storage.listUserPolicies());
-console.log(storage.listUserPermissionsByPattern("*:create"));
-console.log(storage.listUserPermissionsByPattern("*:update"));
+  return user!.id;
+}
+
+
+
+await storage.attachPoliciesToUser(user_id, [billing_policy_name]);
+await storage.attachRolesToUser(user_id, ["Admin"]);
+
+console.log("my policy: ", await storage.listPolicyPermissions(policy_name));
+console.log(await storage.listPolicyPermissions(billing_policy_name));
+console.log(await storage.listUserRoles(user_id));
+console.log(await storage.listUserPolicies(user_id));
+console.log(await storage.listUserPermissionsByPattern(user_id, "*:create"));
+console.log(await storage.listUserPermissionsByPattern(user_id, "*:update"));
 console.log(
-  storage.getHasPermissions([
+ await  storage.getHasPermissions(user_id, [
     {
       resource: "webhook",
       action: "delete",

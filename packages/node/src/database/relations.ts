@@ -1,5 +1,9 @@
-import { HybridAdapter } from "@/adapters";
+import { getTablesAndRelations, HybridAdapter } from "@/adapters";
+import { createRbacStorage } from "@/createRbacStorage";
+
+
 import { defineRelations } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { pgTable } from "drizzle-orm/pg-core";
 import * as t from "drizzle-orm/pg-core";
 import { v4 as uuidv4 } from "uuid";
@@ -10,10 +14,11 @@ export const users_table = pgTable("users_table", {
   isolation: t.varchar({ length: 100 }).unique(),
 });
 
-const tables = new HybridAdapter("MyCompany").getTablesAndRelations({
+const tables = getTablesAndRelations({
   user_reference_id: users_table.id,
   isolation_reference_id: users_table.isolation,
 });
+
 
 const {
   roles_table,
@@ -105,3 +110,16 @@ export const relations = defineRelations(
     },
   })
 );
+
+
+
+export const db = drizzle("postgresql://postgres:postgres@localhost:5432/postgres", {
+  relations: relations,
+});
+
+
+export const storage = createRbacStorage(HybridAdapter, "MyCompany", db, tables);
+
+
+
+

@@ -1,4 +1,3 @@
-import "dotenv/config";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { relations } from "./database/relations";
 
@@ -20,6 +19,3 @@ export function wildcardMatch(
   return regex.test(str);
 }
 
-export const db = drizzle(process.env.DATABASE_URL!, {
-  relations: relations,
-});
