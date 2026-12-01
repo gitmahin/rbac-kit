@@ -2,8 +2,8 @@
 
 <a href="https://github.com/gitmahin/rbac-kit">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./../../public/logo-dark.png">
-    <img src="./../../public/logo.png" alt="RBAC Kit logo" width="350">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/gitmahin/rbac-kit/blob/main/public/logo-dark.png">
+    <img src="https://github.com/gitmahin/rbac-kit/blob/main/public/logo.png" alt="RBAC Kit logo" width="350">
   </picture>
 </a>
 
