@@ -16,6 +16,8 @@ body:
       options:
         - label: I searched existing issues and discussions and this has not been requested
           required: true
+        - label: I checked the README, including "Known limitations"
+          required: true
 
   - type: input
     id: summary
@@ -33,14 +35,19 @@ body:
       description: Which part of the library does this touch?
       multiple: true
       options:
-        - LocalStorage
-        - RedisStorage
-        - loadFromRedis / local caching
+        - TinyLocalAdapter
+        - TinyRedisAdapter
+        - LocalAdapter
+        - HybridAdapter
+        - loadFromRedis
+        - Caching / cache invalidation
+        - Multi-tenancy (isolation_id)
+        - Database schema / migrations (Drizzle)
         - createRbacStorage factory
         - Types / TypeScript API
         - Testing utilities
         - Documentation
-        - New storage backend
+        - New adapter
         - Other
     validations:
       required: true
@@ -50,7 +57,7 @@ body:
     attributes:
       label: Use Case
       description: What problem are you trying to solve? Describe your situation, not only the solution.
-      placeholder: e.g. I have 20 roles that share most permissions, and keeping them in sync by hand is error-prone.
+      placeholder: e.g. I have 20 roles that share most policies, and keeping them in sync by hand is error-prone.
     validations:
       required: true
 
@@ -58,8 +65,8 @@ body:
     id: proposed_solution
     attributes:
       label: Proposed Solution
-      description: How should it work? Describe expected behavior, return values, and edge cases (empty strings, missing roles, etc.).
-      placeholder: e.g. storage.addParentRole("admin", "editor") makes admin inherit all of editor's permissions.
+      description: How should it work? Describe expected behavior, return values ("success", "nochange", "failed"), and edge cases (empty strings, missing roles or policies, other isolations, etc.).
+      placeholder: e.g. addParentRole("admin", "editor") makes admin inherit all of editor's policies.
     validations:
       required: true
 
@@ -70,10 +77,10 @@ body:
       description: Show how you would like to call the new API
       render: typescript
       placeholder: |
-        const storage = createRbacStorage(RedisStorage, client, "user");
+        const rbac = createRbacStorage(HybridAdapter, config);
 
-        await storage.addParentRole("admin", "editor");
-        await storage.hasPermission("admin", "post:write"); // true via editor
+        await rbac.addParentRole("admin", "editor"); // proposed
+        await rbac.hasPermission(userId, "post:write"); // true via editor
     validations:
       required: false
 
@@ -81,10 +88,11 @@ body:
     id: breaking
     attributes:
       label: Breaking Change?
-      description: Would this change existing behavior or method signatures?
+      description: Would this change existing behavior, method signatures or the database schema?
       options:
         - No, purely additive
-        - Yes, it changes existing behavior
+        - Yes, it changes existing behavior or signatures
+        - Yes, it needs a database migration
         - Not sure
     validations:
       required: false
@@ -93,8 +101,8 @@ body:
     id: alternatives
     attributes:
       label: Alternatives Considered
-      description: Workarounds or other approaches you tried (e.g. wrapping the storage class yourself)
-      placeholder: e.g. I currently loop over parent roles in application code and merge permissions manually.
+      description: Workarounds or other approaches you tried (e.g. wrapping an adapter yourself)
+      placeholder: e.g. I currently attach the same policies to every role in application code.
     validations:
       required: false
 

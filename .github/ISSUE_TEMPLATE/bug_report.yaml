@@ -9,12 +9,16 @@ body:
       value: |
         Thanks for reporting a bug! Please fill out this form so we can reproduce and fix it faster.
 
+        **Remove passwords, connection strings and other secrets** from code and logs before submitting.
+
   - type: checkboxes
     id: checks
     attributes:
       label: Before submitting
       options:
         - label: I searched existing issues and this has not been reported
+          required: true
+        - label: I checked the "Known limitations" section of the README
           required: true
         - label: I am using the latest version of `@rbac-kit/node`
           required: false
@@ -23,21 +27,23 @@ body:
     id: summary
     attributes:
       label: Bug Summary
-      description: A clear and concise title of the bug
-      placeholder: e.g. addPermission returns "success" but the permission is not stored
+      description: A clear and concise description of the bug
+      placeholder: e.g. hasPermission returns true after the permission was revoked
     validations:
       required: true
 
   - type: dropdown
-    id: storage
+    id: adapter
     attributes:
-      label: Storage Backend
-      description: Which storage class is affected?
+      label: Adapter
+      description: Which adapter is affected?
       options:
-        - LocalStorage
-        - RedisStorage
-        - LocalStorage.loadFromRedis
-        - Both / not sure
+        - TinyLocalAdapter
+        - TinyLocalAdapter (loadFromRedis)
+        - TinyRedisAdapter
+        - LocalAdapter
+        - HybridAdapter
+        - Multiple / not sure
     validations:
       required: true
 
@@ -48,9 +54,10 @@ body:
       description: A short, self-contained snippet that triggers the bug
       render: typescript
       placeholder: |
-        import { createRbacStorage, LocalStorage } from "@rbac-kit/node";
+        import { createRbacStorage, TinyLocalAdapter } from "@rbac-kit/node";
 
-        const storage = createRbacStorage(LocalStorage);
+        const storage = createRbacStorage(TinyLocalAdapter);
+        storage.addRole("admin");
         storage.addPermission("admin", "post:delete");
         console.log(storage.getPermissions("admin"));
     validations:
@@ -60,9 +67,9 @@ body:
     id: steps
     attributes:
       label: Steps to Reproduce
-      description: Step-by-step, if the snippet above isn't enough (e.g. needs Redis state)
+      description: Step-by-step, if the snippet above isn't enough (e.g. needs existing Redis or database state)
       placeholder: |
-        1. Create a role with ...
+        1. Create a policy and a role ...
         2. Call ...
         3. See the error
     validations:
@@ -73,7 +80,7 @@ body:
     attributes:
       label: Expected Behavior
       description: What did you expect to happen?
-      placeholder: e.g. getPermissions("admin") returns ["none", "post:delete"]
+      placeholder: e.g. getPermissions("admin") returns ["__EMPTY__", "post:delete"]
     validations:
       required: true
 
@@ -81,8 +88,8 @@ body:
     id: actual
     attributes:
       label: Actual Behavior
-      description: What actually happened?
-      placeholder: e.g. getPermissions("admin") returns ["none"]
+      description: What actually happened? Include return values such as "success", "nochange" or "failed".
+      placeholder: e.g. getPermissions("admin") returns ["__EMPTY__"]
     validations:
       required: true
 
@@ -95,11 +102,29 @@ body:
     validations:
       required: false
 
+  - type: textarea
+    id: hybrid-config
+    attributes:
+      label: HybridAdapter Configuration
+      description: HybridAdapter only. Your `options`, the `isolation_id` format (UUID, slug, ...), and any schema changes. No secrets.
+      render: typescript
+      placeholder: |
+        // column types: users_table.id = uuid, isolation = uuid / varchar
+        options: {
+          cache: {
+            all_permissions: { seconds: 20 },
+            permissions_by_pattern: { seconds: 20 },
+          },
+          on_data_change: { clear_cache: true },
+        }
+    validations:
+      required: false
+
   - type: input
     id: package-version
     attributes:
       label: "@rbac-kit/node Version"
-      placeholder: e.g. 1.2.0
+      description: Output of `npm ls @rbac-kit/node`
     validations:
       required: true
 
@@ -116,7 +141,7 @@ body:
     id: redis-client
     attributes:
       label: Redis Client Version
-      description: Only for RedisStorage / loadFromRedis (`redis` package version)
+      description: Only for TinyRedisAdapter, loadFromRedis or HybridAdapter (`redis` package version)
       placeholder: e.g. redis@5.0.1
     validations:
       required: false
@@ -125,8 +150,26 @@ body:
     id: redis-server
     attributes:
       label: Redis Server Version
-      description: Only for RedisStorage / loadFromRedis (`redis-server --version`). Redis 6.2+ is required for SMISMEMBER.
+      description: Output of `redis-server --version`. TinyRedisAdapter needs 6.2+, HybridAdapter needs 7.0+.
       placeholder: e.g. 7.2.4
+    validations:
+      required: false
+
+  - type: input
+    id: postgres-version
+    attributes:
+      label: PostgreSQL Version
+      description: HybridAdapter only
+      placeholder: e.g. 16.4
+    validations:
+      required: false
+
+  - type: input
+    id: orm-versions
+    attributes:
+      label: Drizzle / Driver Versions
+      description: HybridAdapter only (`npm ls drizzle-orm drizzle-kit pg uuid`)
+      placeholder: e.g. drizzle-orm, drizzle-kit, pg and uuid versions
     validations:
       required: false
 
@@ -147,6 +190,6 @@ body:
     attributes:
       label: Additional Context
       description: Anything else that might help us debug
-      placeholder: e.g. Only happens with large keyspaces, or when multiple instances share a client
+      placeholder: e.g. Only happens with several instances sharing a Redis server, or with multiple isolations
     validations:
       required: false
