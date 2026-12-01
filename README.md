@@ -43,42 +43,15 @@
 
 ## Features
 
-- **Roles and permissions** with single and bulk checks
-- **Pluggable storage**: in-memory `LocalStorage` or `RedisStorage`
+- **Roles and permissions** with single and bulk permission checks
+- **Pattern-based permission checks** for wildcard and resource-action matching
+- **Policy-based access control** to group permissions into reusable policies
+- **Role-based policy assignment** to manage permissions through roles
+- **Direct user policy assignment** for user-specific access control
+- **Role inheritance of permissions** through attached policies
+- **Multi-tenant isolation** with flexible isolation identifiers (UUIDs, slugs, or any string)
 - **Fully typed** API written in TypeScript
 - **Tested** against a real Redis instance
-
-## Quick Start
-
-```bash
-pnpm add @rbac-kit/node
-```
-
-```typescript
-import { createRbacStorage } from "@rbac-kit/node";
-import { LocalStorage } from "@rbac-kit/node";
-
-const rbac = createRbacStorage(LocalStorage);
-
-rbac.addPermission("admin", "post:delete");
-rbac.hasPermission("admin", "post:delete"); // true
-```
-
-Using Redis:
-
-```typescript
-import { createClient } from "redis";
-import { createRbacStorage, RedisStorage } from "@rbac-kit/node";
-
-const redis = createClient({ url: "redis://localhost:6379", username: "default", password: "default" });
-await redis.connect();
-
-const rbac = createRbacStorage(RedisStorage, redis, "user");
-await rbac.addPermission("admin", "post:delete");
-```
-[**See Full Documentation**](https://github.com/gitmahin/rbac-kit/tree/main/packages/node#readme)
-
----
 
 ## 🤝 Contributing
 
