@@ -52,3 +52,5 @@ templates/*/docs
 
 # Vitest reports and artifacts
 .vitest/
+
+dryrun/
