@@ -52,10 +52,7 @@
     "drizzle-kit": "1.0.0-rc.6"
   },
   "peerDependencies": {
-    "redis": "^6.4.0"
-  },
-  "dependencies": {
-    "dotenv": "^18.0.10",
+    "redis": "^6.4.0",
     "drizzle-orm": "1.0.0-rc.6",
     "pg": "^8.23.1",
     "uuid": "^14.0.3"
