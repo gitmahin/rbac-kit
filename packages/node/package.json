@@ -1,7 +1,7 @@
 {
   "name": "@rbac-kit/node",
   "description": "Lightweight, type-safe RBAC for Node.js with pluggable in-memory and Redis storage.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
