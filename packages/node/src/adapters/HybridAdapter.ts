@@ -3,9 +3,10 @@ import { v4 as uuidv4 } from "uuid";
 import * as t from "drizzle-orm/pg-core";
 import { wildcardMatch } from "@/utils";
 import { MESSAGE } from "@rbac/constants";
-import type { PermissionType } from "./type";
+
 import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
 import type { RedisClientType } from "@/type";
+import type { PermissionType } from "@rbac/types";
 
 const timestamps = {
   udpated_at: t.timestamp({ withTimezone: true }).$onUpdateFn(() => new Date()),
