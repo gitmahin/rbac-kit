@@ -52,7 +52,6 @@
 - **Role inheritance of permissions** through attached policies
 - **Multi-tenant isolation** with flexible tenant identifiers (UUIDs, slugs, or any string)
 - **Fully typed** API written in TypeScript
-- **Tested** against a real Redis instance
 
 ## 🤝 Contributing
 
