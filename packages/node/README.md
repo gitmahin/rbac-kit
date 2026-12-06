@@ -47,24 +47,20 @@
 - [Installation](#installation)
 - [Core concepts](#core-concepts)
 - [TinyLocalAdapter and TinyRedisAdapter](#tinylocaladapter-and-tinyredisadapter)
-- [LocalAdapter](#localadapter)
 - [HybridAdapter](#hybridadapter)
 - [Return values](#return-values)
 - [Complexity](#complexity)
-- [Known limitations](#known-limitations)
-- [Migrating from 1.6.0](#migrating-from-160)
-- [License](#license)
 
 ## Choosing an adapter
 
-|                    | TinyLocalAdapter   | TinyRedisAdapter                    | LocalAdapter                                        | HybridAdapter                                                 |
-| ------------------ | ------------------ | ----------------------------------- | --------------------------------------------------- | ------------------------------------------------------------- |
-| Model              | role → permissions | role → permissions                  | user → roles / policies → permissions               | user → roles / policies → permissions                         |
-| Storage            | Memory             | Redis Sets                          | Memory                                              | PostgreSQL                                                    |
-| API                | Sync               | Async                               | Sync                                                | Async                                                         |
-| Subject of a check | A role             | A role                              | One user held by the instance                       | Any user (`user_id` per call)                                 |
-| Multi-tenant       | n/a                | Key prefix                          | n/a                                                 | `tenant_id`                                                   |
-| Best for           | Tests, small apps  | Shared role checks across instances | Many roles, policies and permissions in one process | Production apps with users, persistence and several instances |
+|                    | TinyLocalAdapter   | TinyRedisAdapter                    | HybridAdapter                                                 |
+| ------------------ | ------------------ | ----------------------------------- | ------------------------------------------------------------- |
+| Model              | role → permissions | role → permissions                  | user → roles / policies → permissions                         |
+| Storage            | Memory             | Redis Sets                          | PostgreSQL                                                    |
+| API                | Sync               | Async                               | Async                                                         |
+| Subject of a check | A role             | A role                              | Any user (`user_id` per call)                                 |
+| Multi-tenant       | n/a                | Key prefix                          | `tenant_id`                                                   |
+| Best for           | Tests, small apps  | Shared role checks across instances | Production apps with users, persistence and several instances |
 
 ## Installation
 
@@ -72,22 +68,22 @@
 npm install @rbac-kit/node
 ```
 
-| Adapter                            | Extra requirements                                                                            |
-| ---------------------------------- | --------------------------------------------------------------------------------------------- |
-| `TinyLocalAdapter`, `LocalAdapter` | none                                                                                          |
-| `TinyRedisAdapter`                 | [`redis`](https://www.npmjs.com/package/redis) (node-redis) and Redis **6.2+** (`SMISMEMBER`) |
+| Adapter            | Extra requirements                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `TinyLocalAdapter` | none                                                                                          |
+| `TinyRedisAdapter` | [`redis`](https://www.npmjs.com/package/redis) (node-redis) and Redis **6.2+** (`SMISMEMBER`) |
 
 ## Core concepts
 
 - **Permission**: a string, by convention `resource:action` (`"post:delete"`). Checks are exact matches. Wildcards are accepted only in the pattern APIs.
 - **Tiny adapters**: a **role** is a named set of permissions.
-- **LocalAdapter and HybridAdapter**:
-  - A **policy** is a named set of permissions.
+- **HybridAdapter**:
+  - A **policy** is a named set of permissions, each with an `Allow` or `Deny` effect.
   - A **role** is a named set of policies.
   - A **user** has roles and can also have policies directly.
-  - A user's effective permissions are the union of the permissions of their direct policies and of the policies of all their roles. Permissions are additive, and there are no deny rules.
+  - A user's effective permissions are the union of the permissions of their direct policies and of the policies of all their roles. A permission is granted only if it is allowed and not denied.
 - **Pattern**: a glob such as `*:create` or `post:*`, matched against permission strings.
-- **Isolation** (HybridAdapter): a tenant. Roles and policies are unique per `(isolation_id, name)`.
+- **Tenant** (HybridAdapter): an isolated scope. Roles and policies are unique per `(tenant_id, name)`.
 - **`"__EMPTY__"` placeholder** (tiny adapters): `addRole` stores it so an empty role still exists. It appears in `getPermissions`.
 
 All adapters are created with the factory:
@@ -97,7 +93,6 @@ import { createRbacStorage } from "@rbac-kit/node";
 
 createRbacStorage(TinyLocalAdapter);
 createRbacStorage(TinyRedisAdapter, redisClient, "prefix");
-createRbacStorage(LocalAdapter);
 createRbacStorage(HybridAdapter, config);
 ```
 
@@ -240,68 +235,11 @@ rbac:username:admin  -> { "__EMPTY__", "post:read", "post:write" }
 | `deleteRole`                               | `DEL key`                                                          |
 | `getRoles`                                 | `SCAN <cursor> MATCH <prefix>:* COUNT 100` until the cursor is `0` |
 
-## LocalAdapter
-
-An in-memory adapter for the policy model. One instance holds the policies and roles plus **one user context**, so there is no `user_id` argument. Permissions are flattened into a single `Set` the first time a check runs, and later checks are `Set` lookups.
-
-```typescript
-import { createRbacStorage, LocalAdapter } from "@rbac-kit/node";
-
-const rbac = createRbacStorage(LocalAdapter);
-
-// policies: sets of permissions
-rbac.createPolicy("post-editor");
-rbac.attachPermissions("post-editor", ["post:read", "post:write"]);
-rbac.attachPermissions("post-editor", [{ resource: "post", action: "delete" }]);
-
-// roles: sets of policies
-rbac.createRole("editor");
-rbac.attachPoliciesToRole("editor", ["post-editor"]);
-
-// the user: roles and/or direct policies
-rbac.attachRolesToUser(["editor"]);
-rbac.attachPoliciesToUser(["audit-reader"]);
-
-rbac.hasPermission("post:write"); // true
-rbac.hasPermission({ resource: "post", action: "write" }); // true
-rbac.hasBulkPermissions(["post:read", "post:write"]); // true (AND)
-rbac.hasPermissionsByPattern("post:*"); // true
-rbac.listUserPermissionsByPattern("*:read"); // ["post:read", ...]
-rbac.getHasPermissions(["post:read", "post:ban"]); // ["post:read"]
-```
-
-### Methods
-
-| Group  | Method                                            |
-| ------ | ------------------------------------------------- |
-| Policy | `createPolicy(name)`                              |
-|        | `attachPermissions(policy, permissions[])`        |
-|        | `revokePermissions(policy, permissions[])`        |
-|        | `listPolicyPermissions(policy)`                   |
-|        | `deletePolicy(name: string)`                      |
-| Role   | `createRole(name)`                                |
-|        | `attachPoliciesToRole(role, policies[])`          |
-|        | `removePoliciesFromRole(role, policies[])`        |
-|        | `listRolePolicies(role)`                          |
-|        | `deleteRole(name: string)`                        |
-| User   | `attachRolesToUser(roles[])`                      |
-|        | `attachPoliciesToUser(policies[])`                |
-|        | `removeRolesFromUser(roles[])`                    |
-|        | `removePoliciesFromUser(policies[])`              |
-|        | `listUserRoles()` / `listUserPolicies()`          |
-| Checks | `hasPermission(permission)`                       |
-|        | `hasBulkPermissions(permissions[])`               |
-|        | `hasPermissionsByPattern(pattern, options?)`      |
-|        | `listUserPermissionsByPattern(pattern, options?)` |
-|        | `getHasPermissions(permissions[])`                |
-
-An empty `pattern` returns `false` or `[]`.
-
 ## HybridAdapter
 
 PostgreSQL (through [Drizzle ORM](https://orm.drizzle.team)) is the source of truth. It is multi-tenant: **every method takes a `tenant_id` as its first argument**, and roles and policies are looked up within that tenant only. Every method is async.
 
-Unlike `LocalAdapter`, `HybridAdapter` supports both **Allow** and **Deny** rules. A permission is granted only if it is allowed and not denied.
+`HybridAdapter` supports both **Allow** and **Deny** rules. A permission is granted only if it is allowed and not denied.
 
 ### 1. Define your schema
 
@@ -621,40 +559,36 @@ These come from `MESSAGE` in `@rbac/constants`.
 
 ## Complexity
 
-`k` = items passed in, `p` = permissions in a role, `r` = roles, `N` = keys in Redis, `E` = a user's effective permissions, `S` = total size of the permission sets of the user's policies.
+`k` = items passed in, `p` = permissions in a role, `r` = roles, `N` = keys in Redis, `E` = a user's effective permissions (Allow and Deny entries), `n` = rows returned by a list call.
 
-| Operation                                 | TinyLocalAdapter | TinyRedisAdapter | LocalAdapter          |
-| ----------------------------------------- | ---------------- | ---------------- | --------------------- |
-| Create role / policy                      | O(1)             | O(1)             | O(1)                  |
-| Add / attach / revoke `k` items           | O(k)             | O(k)             | O(k)                  |
-| `hasPermission`                           | O(1)             | O(1)             | O(1)                  |
-| `hasBulkPermissions`, `getHasPermissions` | O(k)             | O(k)             | O(k)                  |
-| Pattern check / list                      | O(p)             | O(p)             | O(E)                  |
-| Build the effective set                   | n/a              | n/a              | O(S), once per change |
-| `getRoles`                                | O(r)             | O(N)             | n/a                   |
+| Operation                                 | TinyLocalAdapter | TinyRedisAdapter |
+| ----------------------------------------- | ---------------- | ---------------- |
+| Create role                               | O(1)             | O(1)             |
+| Add / remove `k` items                    | O(k)             | O(k)             |
+| `hasPermission`                           | O(1)             | O(1)             |
+| `hasBulkPermissions`, `getHasPermissions` | O(k)             | O(k)             |
+| Pattern check / list                      | O(p)             | O(p)             |
+| `getRoles`                                | O(r)             | O(N)             |
 
-**HybridAdapter:**
+### HybridAdapter
 
-- **Check with a warm cache:** one Redis `SMEMBERS` of the user's effective permissions, O(E).
-- **Check with a cold cache:** one PostgreSQL query (a multi-join `SELECT DISTINCT`) plus a Redis `SADD`.
-- **Write:** one transaction, plus a cache clear that scans the isolation's keys.
+Loading is the only step that reads permissions from PostgreSQL. After `getAllPermissions`, every check runs in memory.
 
-## Known limitations
-
-- **Additive only.** There are no deny rules or permission boundaries.
-- **LocalAdapter holds one user.** Policies, roles and the user are stored on the instance, so use one instance per user context or use `HybridAdapter` for many users.
-- **Copy Permissions** (tiny adapters). Changes to the source role are not propagated.
-- **HybridAdapter requires Redis 7.0+**
-
-## Migrating from 1.6.0
-
-The storage classes were renamed. The tiny adapters keep the old API:
-
-| 1.6.0          | Now                |
-| -------------- | ------------------ |
-| `LocalStorage` | `TinyLocalAdapter` |
-| `RedisStorage` | `TinyRedisAdapter` |
-
-## License
-
-MIT
+| Operation                                                      | Time       | Database                               |
+| -------------------------------------------------------------- | ---------- | -------------------------------------- |
+| `getAllPermissions`                                            | O(E)       | 2 queries (via roles, via policies)    |
+| `hasPermission`                                                | O(1)       | none                                   |
+| `hasBulkPermissions`, `getHasPermissions`                      | O(k)       | none                                   |
+| `hasPermissionsByPattern`                                      | O(E)       | none (stops at the first match)        |
+| `listUserPermissionsByPattern`                                 | O(E)       | none                                   |
+| `createPolicy`, `createRole`                                   | O(1)       | 1 write                                |
+| `deletePolicy`, `deleteRole`                                   | O(1)       | 1 delete, plus cascade of its links    |
+| `attachPermissions`, `revokePermissions`                       | O(k)       | writes for `k` permissions             |
+| `attachPoliciesToRole`, `removePoliciesFromRole`               | O(k)       | writes for `k` policies                |
+| `attachRolesToUser`, `removeRolesFromUser`                     | O(k)       | writes for `k` roles                   |
+| `attachPoliciesToUser`, `removePoliciesFromUser`               | O(k)       | writes for `k` policies                |
+| `listPolicyPermissions`, `listRolePolicies`                    | O(n)       | 1 query                                |
+| `listUserRoles`, `listUserPolicies`                            | O(n)       | 1 query                                |
+| `saveSystemPermissions`                                        | O(k)       | writes for `k` permissions             |
+| `addSystemPermission`, `removeSystemPermission`                | O(1)       | 1 write                                |
+| `listSystemPermissions`                                        | O(n)       | 1 query                                |
