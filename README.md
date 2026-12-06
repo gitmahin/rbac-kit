@@ -44,12 +44,13 @@
 ## Features
 
 - **Roles and permissions** with single and bulk permission checks
+- **Allow and Deny effects** on permissions, where Deny always overrides Allow (Only in HybridAdapter)
 - **Pattern-based permission checks** for wildcard and resource-action matching
 - **Policy-based access control** to group permissions into reusable policies
 - **Role-based policy assignment** to manage permissions through roles
 - **Direct user policy assignment** for user-specific access control
 - **Role inheritance of permissions** through attached policies
-- **Multi-tenant isolation** with flexible isolation identifiers (UUIDs, slugs, or any string)
+- **Multi-tenant isolation** with flexible tenant identifiers (UUIDs, slugs, or any string)
 - **Fully typed** API written in TypeScript
 - **Tested** against a real Redis instance
 
