@@ -1,7 +1,6 @@
 import { pgTable, pgEnum } from "drizzle-orm/pg-core";
 import { v4 as uuidv4 } from "uuid";
 import * as t from "drizzle-orm/pg-core";
-import { MESSAGE } from "@rbac/constants";
 import { and, eq, inArray, or } from "drizzle-orm";
 import type {
   IRepository,
